@@ -23,7 +23,22 @@ const DRIVER_ARM = 0.58; // upper arm + forearm
 const DRIVER_SOLE = 0.057; // ankle joint to sole
 
 const Z = new THREE.Vector3(0, 0, 1);
-const norm = (n) => n.replace(/^mixamorig:?/, '').replace(/[:.]/g, '');
+// Canonical bone names are the Mixamo ones (Hips, Spine1, LeftUpLeg, LeftHandIndex2...).
+// Unreal-mannequin style rigs (pelvis, spine_01, upperarm_l, thigh_l, index_01_l...) are mapped onto them.
+const UE_BASE = {
+  pelvis: 'Hips', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', head: 'Head',
+  clavicle: 'Shoulder', upperarm: 'Arm', lowerarm: 'ForeArm', hand: 'Hand', thigh: 'UpLeg', calf: 'Leg', foot: 'Foot', ball: 'ToeBase'
+};
+const norm = (n) => {
+  const mixamo = n.replace(/^mixamorig:?/, '').replace(/[:.]/g, '');
+  const m = /^(.+?)_(l|r)$/i.exec(mixamo);
+  if (!m) return UE_BASE[mixamo.toLowerCase()] || mixamo;
+  const side = m[2].toLowerCase() === 'l' ? 'Left' : 'Right';
+  const base = m[1].toLowerCase();
+  const finger = /^(index|middle|ring|pinky|thumb)_0?(\d)$/.exec(base);
+  if (finger) return `${side}Hand${finger[1][0].toUpperCase()}${finger[1].slice(1)}${finger[2]}`;
+  return UE_BASE[base] ? side + UE_BASE[base] : mixamo;
+};
 
 // ------------------------------------------------------------------ loading
 
@@ -160,22 +175,10 @@ export function createAthlete(template, { ghost = false } = {}) {
         depthWrite: false,
         roughness: 0.6
       });
-    } else if (o.material?.map) {
-      // photographic textures from the model: keep them, upgrade the shading
-      const src = o.material;
-      m = new THREE.MeshPhysicalMaterial({
-        map: src.map,
-        normalMap: src.normalMap || null,
-        roughnessMap: src.roughnessMap || null,
-        aoMap: src.aoMap || null,
-        roughness: 0.62,
-        metalness: 0,
-        clearcoat: 0.15,
-        clearcoatRoughness: 0.5,
-        sheen: 0.5,
-        sheenColor: new THREE.Color(0xffd9c8),
-        sheenRoughness: 0.5
-      });
+    } else if (o.material?.map || o.material?.normalMap) {
+      // photographic/authored materials: keep every map, alpha and tint from the model
+      m = o.material.clone();
+      m.envMapIntensity = 1;
     } else if (isJoint) {
       m = new THREE.MeshPhysicalMaterial({ color: 0x333c47, roughness: 0.42, metalness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.3 });
     } else {
