@@ -82,14 +82,15 @@ function applyPose(mannequin, pose, clip) {
     )
   );
 
+  mannequin.extras = { shrug: pose.shrug || 0 };
   mannequin.ik = { handL: !!pose.handL, handR: !!pose.handR, footL: !!pose.footL, footR: !!pose.footR };
   for (const name of JOINT_NAMES) applyEuler(J[name], pose[name]);
   mannequin.group.updateMatrixWorld(true);
 
   if (pose.handL) solveArm(J, 'L', pose.handL, clip.poles?.elbowL);
   if (pose.handR) solveArm(J, 'R', pose.handR, clip.poles?.elbowR);
-  if (pose.footL) solveLeg(J, 'L', pose.footL, clip.poles?.kneeL);
-  if (pose.footR) solveLeg(J, 'R', pose.footR, clip.poles?.kneeR);
+  if (pose.footL) solveLeg(J, 'L', pose.footL, clip.poles?.kneeL, pose.toesL ?? pose.toes ?? 0);
+  if (pose.footR) solveLeg(J, 'R', pose.footR, clip.poles?.kneeR, pose.toesR ?? pose.toes ?? 0);
 
   mannequin.group.updateMatrixWorld(true);
 }
@@ -136,7 +137,7 @@ function solveArm(J, side, targetArr, poleDir) {
   solve2Bone(arm, elbow, S, T, poleDir, 0.30, 0.28);
 }
 
-function solveLeg(J, side, targetArr, poleDir) {
+function solveLeg(J, side, targetArr, poleDir, toes = 0) {
   const leg = J[`leg${side}`];
   const knee = J[`knee${side}`];
   const ankle = J[`ankle${side}`];
@@ -146,6 +147,8 @@ function solveLeg(J, side, targetArr, poleDir) {
   if (res) {
     // keep the foot flat on the ground / platform
     ankle.quaternion.copy(res.lowerWorldQ.clone().invert());
+    // toes on the floor, heel up (push-up family): pitch the planted foot about the lateral axis
+    if (toes) ankle.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), toes * D));
   }
 }
 
@@ -207,6 +210,7 @@ export class ExerciseViewer {
 
     this.athlete = null;
     this.ghostAthlete = null;
+    this.grip = (this.clip.props || []).some((p) => ['bar', 'bar-high', 'bar-low', 'parallettes', 'support'].includes(p.type)) ? 1 : 0;
     loadAthleteTemplate()
       .then((template) => {
         if (this._disposed) return;
@@ -349,8 +353,8 @@ export class ExerciseViewer {
     if (this.ghost) {
       applyPose(this.ghost, samplePose(this.errorClip.frames, phase), this.errorClip);
     }
-    this.athlete?.update(this.mannequin.joints, this.mannequin.ik);
-    if (this.ghostAthlete && this.errorOn) this.ghostAthlete.update(this.ghost.joints, this.ghost.ik);
+    this.athlete?.update(this.mannequin.joints, this.mannequin.ik, this._athleteOpts());
+    if (this.ghostAthlete && this.errorOn) this.ghostAthlete.update(this.ghost.joints, this.ghost.ik, this._athleteOpts());
 
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
@@ -360,6 +364,16 @@ export class ExerciseViewer {
       this._hudTimer = 0;
       this.onHud(this.getHudValues());
     }
+  }
+
+  _athleteOpts() {
+    return {
+      grip: this.grip,
+      supinated: !!this.clip.supinated,
+      legsStraight: !!this.clip.legsStraight,
+      armsStraight: !!this.clip.armsStraight,
+      shrug: this.mannequin.extras?.shrug || 0
+    };
   }
 
   setPlaying(value) {

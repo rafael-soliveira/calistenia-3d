@@ -22,11 +22,11 @@ const sym = (v) => [v, -v];
 
 const dips = {
   id: 'dips',
-  base: [0, 0.72, 0],
+  base: [0, 1.22, 0],
   baseRot: [0, 0, 0],
   duration: 3.2,
-  view: { target: [0, 0.85, 0], dist: 2.9, el: 7 },
-  props: [{ type: 'parallettes', y: 0.62, z: 0.05, width: 0.72 }],
+  view: { target: [0, 1.22, 0], dist: 3.5, el: 6 },
+  props: [{ type: 'parallettes', y: 1.12, z: 0.05, width: 0.95, span: 0.58 }],
   poles: { elbowL: [0.4, -0.15, -1], elbowR: [-0.4, -0.15, -1] },
   hud: [
     { type: 'elbow', side: 'L', label: 'Cotovelo E' }
@@ -38,14 +38,14 @@ const dips = {
       chest: { x: 2 },
       neck: { x: -2 },
       head: { x: -3 },
-      legL: { x: 26 },
-      kneeL: { x: 72 },
-      ankleL: { x: -16 },
-      legR: { x: 26 },
-      kneeR: { x: 72 },
-      ankleR: { x: -16 },
-      handL: [0.35, 0.665, 0.05],
-      handR: [-0.35, 0.665, 0.05]
+      legL: { x: 8 },
+      kneeL: { x: 80 },
+      ankleL: { x: 10 },
+      legR: { x: 8 },
+      kneeR: { x: 80 },
+      ankleR: { x: 10 },
+      handL: [0.29, 1.165, 0.05],
+      handR: [-0.29, 1.165, 0.05]
     }),
     f(0.5, {
       hips: { y: -0.165 },
@@ -53,14 +53,14 @@ const dips = {
       chest: { x: 3 },
       neck: { x: -7 },
       head: { x: -5 },
-      legL: { x: 30 },
-      kneeL: { x: 82 },
-      ankleL: { x: -12 },
-      legR: { x: 30 },
-      kneeR: { x: 82 },
-      ankleR: { x: -12 },
-      handL: [0.35, 0.665, 0.05],
-      handR: [-0.35, 0.665, 0.05]
+      legL: { x: 12 },
+      kneeL: { x: 85 },
+      ankleL: { x: 10 },
+      legR: { x: 12 },
+      kneeR: { x: 85 },
+      ankleR: { x: 10 },
+      handL: [0.29, 1.165, 0.05],
+      handR: [-0.29, 1.165, 0.05]
     }),
     f(1, {
       hips: { y: 0 },
@@ -68,14 +68,14 @@ const dips = {
       chest: { x: 2 },
       neck: { x: -2 },
       head: { x: -3 },
-      legL: { x: 26 },
-      kneeL: { x: 72 },
-      ankleL: { x: -16 },
-      legR: { x: 26 },
-      kneeR: { x: 72 },
-      ankleR: { x: -16 },
-      handL: [0.35, 0.665, 0.05],
-      handR: [-0.35, 0.665, 0.05]
+      legL: { x: 8 },
+      kneeL: { x: 80 },
+      ankleL: { x: 10 },
+      legR: { x: 8 },
+      kneeR: { x: 80 },
+      ankleR: { x: 10 },
+      handL: [0.29, 1.165, 0.05],
+      handR: [-0.29, 1.165, 0.05]
     })
   ],
   error: {
@@ -86,7 +86,7 @@ const dips = {
 
 // ---------------------------------------------------------------- pull-up / chin-up
 
-function makePullup(id, handX) {
+function makePullup(id, handX, supinated = false) {
   const hands = {
     handL: [handX, 2.065, 0.12],
     handR: [-handX, 2.065, 0.12]
@@ -106,7 +106,7 @@ function makePullup(id, handX) {
     ...hands
   };
   const top = {
-    hips: { y: 0.38 },
+    hips: { y: 0.45 },
     spine: { x: -6 },
     chest: { x: -4 },
     neck: { x: 6 },
@@ -121,10 +121,11 @@ function makePullup(id, handX) {
   };
   return {
     id,
-    base: [0, 1.04, 0],
+    base: [0, 0.95, 0],
     baseRot: [0, 0, 0],
     duration: 3.6,
-    view: { target: [0, 1.55, 0], dist: 3.3, el: 6 },
+    supinated,
+    view: { target: [0, 1.15, 0], dist: 4.1, el: 6 },
     props: [{ type: 'bar', y: 2.1, z: 0.12, span: 1.5 }],
     poles: { elbowL: [0.55, -0.9, 0.35], elbowR: [-0.55, -0.9, 0.35] },
     hud: [
@@ -143,8 +144,8 @@ function makePullup(id, handX) {
   };
 }
 
-const pullup = makePullup('pullup', 0.21);
-const chinup = makePullup('chinup', 0.19);
+const pullup = makePullup('pullup', 0.27);
+const chinup = makePullup('chinup', 0.2, true);
 
 // ---------------------------------------------------------------- rows
 
@@ -180,6 +181,7 @@ function makeRow(id, opts) {
     id,
     base,
     baseRot,
+    legsStraight: true,
     duration: duration || 3.4,
     view: { target: [0, opts.viewY || 0.72, 0.1], dist: 3.2, el: 8 },
     props: [{ type: 'bar', y: handY, z: handZ, span: 1.4 }],
@@ -272,12 +274,13 @@ const legRaise = {
 
 const pushup = {
   id: 'pushup',
+  legsStraight: true,
   base: [0, 0.38, 0.02],
   baseRot: [70, 0, 0],
   duration: 2.9,
   view: { target: [0, 0.42, 0.1], dist: 2.9, el: 9 },
   props: [],
-  poles: { elbowL: [0.8, 0.05, -0.45], elbowR: [-0.8, 0.05, -0.45] },
+  poles: { elbowL: [0.5, 0.1, -0.85], elbowR: [-0.5, 0.1, -0.85] },
   hud: [
     { type: 'elbow', side: 'L', label: 'Cotovelo E' },
     { type: 'bodyline', label: 'Linha do corpo' }
@@ -291,30 +294,30 @@ const pushup = {
       head: { x: -10 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
-      footL: [0.14, 0.035, -0.78],
-      footR: [-0.14, 0.035, -0.78]
+      footL: [0.14, 0.125, -0.78],
+      footR: [-0.14, 0.125, -0.78], toes: 68
     }),
     f(0.45, {
-      hips: { y: -0.145 },
+      hips: { y: -0.2 },
       spine: { x: 2 },
       chest: { x: 1 },
       neck: { x: -14 },
       head: { x: -10 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
-      footL: [0.14, 0.035, -0.78],
-      footR: [-0.14, 0.035, -0.78]
+      footL: [0.14, 0.125, -0.78],
+      footR: [-0.14, 0.125, -0.78], toes: 68
     }),
     f(0.58, {
-      hips: { y: -0.15 },
+      hips: { y: -0.205 },
       spine: { x: 2 },
       chest: { x: 1 },
       neck: { x: -13 },
       head: { x: -9 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
-      footL: [0.14, 0.035, -0.78],
-      footR: [-0.14, 0.035, -0.78]
+      footL: [0.14, 0.125, -0.78],
+      footR: [-0.14, 0.125, -0.78], toes: 68
     }),
     f(1, {
       hips: { y: 0 },
@@ -324,28 +327,29 @@ const pushup = {
       head: { x: -10 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
-      footL: [0.14, 0.035, -0.78],
-      footR: [-0.14, 0.035, -0.78]
+      footL: [0.14, 0.125, -0.78],
+      footR: [-0.14, 0.125, -0.78], toes: 68
     })
   ],
   error: {
     label: 'Quadril caindo',
     frames: [
-      f(0, { hips: { y: -0.02 }, spine: { x: 16 }, chest: { x: 10 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.035, -0.78], footR: [-0.14, 0.035, -0.78] }),
-      f(0.45, { hips: { y: -0.17 }, spine: { x: 18 }, chest: { x: 11 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.035, -0.78], footR: [-0.14, 0.035, -0.78] }),
-      f(1, { hips: { y: -0.02 }, spine: { x: 16 }, chest: { x: 10 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.035, -0.78], footR: [-0.14, 0.035, -0.78] })
+      f(0, { hips: { y: -0.02 }, spine: { x: 16 }, chest: { x: 10 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 }),
+      f(0.45, { hips: { y: -0.17 }, spine: { x: 18 }, chest: { x: 11 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 }),
+      f(1, { hips: { y: -0.02 }, spine: { x: 16 }, chest: { x: 10 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 })
     ]
   }
 };
 
 const declinePushup = {
   id: 'decline-pushup',
+  legsStraight: true,
   base: [0, 0.52, 0],
   baseRot: [85, 0, 0],
   duration: 3,
   view: { target: [0, 0.5, 0.05], dist: 3.1, el: 9 },
   props: [{ type: 'bench', y: 0.44, z: -0.92, width: 0.72, depth: 0.42 }],
-  poles: { elbowL: [0.8, 0.05, -0.45], elbowR: [-0.8, 0.05, -0.45] },
+  poles: { elbowL: [0.5, 0.1, -0.85], elbowR: [-0.5, 0.1, -0.85] },
   hud: [
     { type: 'elbow', side: 'L', label: 'Cotovelo E' },
     { type: 'bodyline', label: 'Linha do corpo' }
@@ -357,8 +361,8 @@ const declinePushup = {
       head: { x: -8 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
-      footL: [0.14, 0.445, -0.85],
-      footR: [-0.14, 0.445, -0.85]
+      footL: [0.14, 0.57, -0.95],
+      footR: [-0.14, 0.57, -0.95], toes: 55
     }),
     f(0.45, {
       hips: { y: -0.13 },
@@ -366,8 +370,8 @@ const declinePushup = {
       head: { x: -8 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
-      footL: [0.14, 0.445, -0.85],
-      footR: [-0.14, 0.445, -0.85]
+      footL: [0.14, 0.57, -0.95],
+      footR: [-0.14, 0.57, -0.95], toes: 55
     }),
     f(0.6, {
       hips: { y: -0.135 },
@@ -375,8 +379,8 @@ const declinePushup = {
       head: { x: -7 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
-      footL: [0.14, 0.445, -0.85],
-      footR: [-0.14, 0.445, -0.85]
+      footL: [0.14, 0.57, -0.95],
+      footR: [-0.14, 0.57, -0.95], toes: 55
     }),
     f(1, {
       hips: { y: 0 },
@@ -384,20 +388,21 @@ const declinePushup = {
       head: { x: -8 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
-      footL: [0.14, 0.445, -0.85],
-      footR: [-0.14, 0.445, -0.85]
+      footL: [0.14, 0.57, -0.95],
+      footR: [-0.14, 0.57, -0.95], toes: 55
     })
   ]
 };
 
 const pikePushup = {
   id: 'pike-pushup',
+  legsStraight: true,
   base: [0, 0.83, 0.04],
   baseRot: [118, 0, 0],
   duration: 3.1,
   view: { target: [0, 0.55, 0.1], dist: 3, el: 10 },
   props: [],
-  poles: { elbowL: [0.85, 0.1, 0.35], elbowR: [-0.85, 0.1, 0.35] },
+  poles: { elbowL: [0.6, 0.15, -0.35], elbowR: [-0.6, 0.15, -0.35] },
   hud: [
     { type: 'elbow', side: 'L', label: 'Cotovelo E' },
     { type: 'hip', side: 'L', label: 'Quadril' }
@@ -409,8 +414,8 @@ const pikePushup = {
       head: { x: -10 },
       handL: [0.27, 0.03, 0.55],
       handR: [-0.27, 0.03, 0.55],
-      footL: [0.14, 0.035, -0.38],
-      footR: [-0.14, 0.035, -0.38]
+      footL: [0.14, 0.121, -0.38],
+      footR: [-0.14, 0.121, -0.38], toes: 40
     }),
     f(0.48, {
       hips: { y: -0.12, rx: 14 },
@@ -419,8 +424,8 @@ const pikePushup = {
       head: { x: -10 },
       handL: [0.27, 0.03, 0.55],
       handR: [-0.27, 0.03, 0.55],
-      footL: [0.14, 0.035, -0.38],
-      footR: [-0.14, 0.035, -0.38]
+      footL: [0.14, 0.121, -0.38],
+      footR: [-0.14, 0.121, -0.38], toes: 40
     }),
     f(1, {
       hips: { y: 0, rx: 0 },
@@ -428,28 +433,29 @@ const pikePushup = {
       head: { x: -10 },
       handL: [0.27, 0.03, 0.55],
       handR: [-0.27, 0.03, 0.55],
-      footL: [0.14, 0.035, -0.38],
-      footR: [-0.14, 0.035, -0.38]
+      footL: [0.14, 0.121, -0.38],
+      footR: [-0.14, 0.121, -0.38], toes: 40
     })
   ],
   error: {
     label: 'Quadril baixo demais',
     frames: [
-      f(0, { hips: { y: -0.22, rx: -22 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.035, -0.38], footR: [-0.14, 0.035, -0.38] }),
-      f(0.48, { hips: { y: -0.32, rx: -8 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.035, -0.38], footR: [-0.14, 0.035, -0.38] }),
-      f(1, { hips: { y: -0.22, rx: -22 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.035, -0.38], footR: [-0.14, 0.035, -0.38] })
+      f(0, { hips: { y: -0.22, rx: -22 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.121, -0.38], footR: [-0.14, 0.121, -0.38], toes: 40 }),
+      f(0.48, { hips: { y: -0.32, rx: -8 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.121, -0.38], footR: [-0.14, 0.121, -0.38], toes: 40 }),
+      f(1, { hips: { y: -0.22, rx: -22 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.121, -0.38], footR: [-0.14, 0.121, -0.38], toes: 40 })
     ]
   }
 };
 
 const archerPushup = {
   id: 'archer-pushup',
+  legsStraight: true,
   base: [0, 0.38, 0.02],
   baseRot: [70, 0, 0],
   duration: 3.2,
   view: { target: [0, 0.4, 0.05], dist: 3.1, el: 9 },
   props: [],
-  poles: { elbowL: [0.8, 0.05, -0.45], elbowR: [-0.8, 0.05, -0.45] },
+  poles: { elbowL: [0.5, 0.1, -0.85], elbowR: [-0.5, 0.1, -0.85] },
   hud: [
     { type: 'elbow', side: 'L', label: 'Braço flex.' },
     { type: 'elbow', side: 'R', label: 'Braço reto' }
@@ -461,8 +467,8 @@ const archerPushup = {
       head: { x: -10 },
       handL: [0.3, 0.03, 0.35],
       handR: [-0.62, 0.03, 0.3],
-      footL: [0.14, 0.035, -0.78],
-      footR: [-0.14, 0.035, -0.78]
+      footL: [0.14, 0.125, -0.78],
+      footR: [-0.14, 0.125, -0.78], toes: 68
     }),
     f(0.45, {
       hips: { x: 0.22, y: -0.13 },
@@ -470,8 +476,8 @@ const archerPushup = {
       head: { x: -10 },
       handL: [0.3, 0.03, 0.35],
       handR: [-0.62, 0.03, 0.3],
-      footL: [0.14, 0.035, -0.78],
-      footR: [-0.14, 0.035, -0.78]
+      footL: [0.14, 0.125, -0.78],
+      footR: [-0.14, 0.125, -0.78], toes: 68
     }),
     f(0.6, {
       hips: { x: 0.215, y: -0.135 },
@@ -479,8 +485,8 @@ const archerPushup = {
       head: { x: -9 },
       handL: [0.3, 0.03, 0.35],
       handR: [-0.62, 0.03, 0.3],
-      footL: [0.14, 0.035, -0.78],
-      footR: [-0.14, 0.035, -0.78]
+      footL: [0.14, 0.125, -0.78],
+      footR: [-0.14, 0.125, -0.78], toes: 68
     }),
     f(1, {
       hips: { x: 0.04, y: 0 },
@@ -488,16 +494,16 @@ const archerPushup = {
       head: { x: -10 },
       handL: [0.3, 0.03, 0.35],
       handR: [-0.62, 0.03, 0.3],
-      footL: [0.14, 0.035, -0.78],
-      footR: [-0.14, 0.035, -0.78]
+      footL: [0.14, 0.125, -0.78],
+      footR: [-0.14, 0.125, -0.78], toes: 68
     })
   ],
   error: {
     label: 'Tronco girando',
     frames: [
-      f(0, { hips: { x: 0.04, y: 0, ry: 16 }, neck: { x: -14 }, head: { x: -10 }, handL: [0.3, 0.03, 0.35], handR: [-0.62, 0.03, 0.3], footL: [0.14, 0.035, -0.78], footR: [-0.14, 0.035, -0.78] }),
-      f(0.45, { hips: { x: 0.22, y: -0.13, ry: 16 }, neck: { x: -14 }, head: { x: -10 }, handL: [0.3, 0.03, 0.35], handR: [-0.62, 0.03, 0.3], footL: [0.14, 0.035, -0.78], footR: [-0.14, 0.035, -0.78] }),
-      f(1, { hips: { x: 0.04, y: 0, ry: 16 }, neck: { x: -14 }, head: { x: -10 }, handL: [0.3, 0.03, 0.35], handR: [-0.62, 0.03, 0.3], footL: [0.14, 0.035, -0.78], footR: [-0.14, 0.035, -0.78] })
+      f(0, { hips: { x: 0.04, y: 0, ry: 16 }, neck: { x: -14 }, head: { x: -10 }, handL: [0.3, 0.03, 0.35], handR: [-0.62, 0.03, 0.3], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 }),
+      f(0.45, { hips: { x: 0.22, y: -0.13, ry: 16 }, neck: { x: -14 }, head: { x: -10 }, handL: [0.3, 0.03, 0.35], handR: [-0.62, 0.03, 0.3], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 }),
+      f(1, { hips: { x: 0.04, y: 0, ry: 16 }, neck: { x: -14 }, head: { x: -10 }, handL: [0.3, 0.03, 0.35], handR: [-0.62, 0.03, 0.3], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 })
     ]
   }
 };
@@ -523,10 +529,10 @@ const bulgarian = {
       neck: { x: -2 },
       legL: { x: 2 },
       legR: { x: 0 },
-      armL: { x: 4, z: -6 },
-      elbowL: { x: 12 },
-      armR: { x: 4, z: 6 },
-      elbowR: { x: 12 },
+      armL: { x: 20, z: -14 },
+      elbowL: { x: 100 },
+      armR: { x: 20, z: 14 },
+      elbowR: { x: 100 },
       footL: [0.14, 0.035, 0.3],
       footR: [-0.14, 0.45, -0.55]
     }),
@@ -534,10 +540,10 @@ const bulgarian = {
       hips: { y: -0.27, rx: 8 },
       spine: { x: 5 },
       neck: { x: -4 },
-      armL: { x: 8, z: -8 },
-      elbowL: { x: 20 },
-      armR: { x: 8, z: 8 },
-      elbowR: { x: 20 },
+      armL: { x: 20, z: -14 },
+      elbowL: { x: 100 },
+      armR: { x: 20, z: 14 },
+      elbowR: { x: 100 },
       footL: [0.14, 0.035, 0.3],
       footR: [-0.14, 0.45, -0.55]
     }),
@@ -545,10 +551,10 @@ const bulgarian = {
       hips: { y: -0.275, rx: 8 },
       spine: { x: 5 },
       neck: { x: -4 },
-      armL: { x: 8, z: -8 },
-      elbowL: { x: 20 },
-      armR: { x: 8, z: 8 },
-      elbowR: { x: 20 },
+      armL: { x: 20, z: -14 },
+      elbowL: { x: 100 },
+      armR: { x: 20, z: 14 },
+      elbowR: { x: 100 },
       footL: [0.14, 0.035, 0.3],
       footR: [-0.14, 0.45, -0.55]
     }),
@@ -558,10 +564,10 @@ const bulgarian = {
       neck: { x: -2 },
       legL: { x: 2 },
       legR: { x: 0 },
-      armL: { x: 4, z: -6 },
-      elbowL: { x: 12 },
-      armR: { x: 4, z: 6 },
-      elbowR: { x: 12 },
+      armL: { x: 20, z: -14 },
+      elbowL: { x: 100 },
+      armR: { x: 20, z: 14 },
+      elbowR: { x: 100 },
       footL: [0.14, 0.035, 0.3],
       footR: [-0.14, 0.45, -0.55]
     })
@@ -596,8 +602,8 @@ const pistol = {
       hips: { y: -0.44, rx: 12 },
       spine: { x: 5 },
       neck: { x: -3 },
-      legR: { x: -84 },
-      kneeR: { x: 14 },
+      legR: { x: -112 },
+      kneeR: { x: 3 },
       ankleR: { x: 10 },
       handL: [0.34, 0.9, 0.5],
       handR: [-0.34, 0.9, 0.5],
@@ -607,8 +613,8 @@ const pistol = {
       hips: { y: -0.45, rx: 12 },
       spine: { x: 5 },
       neck: { x: -3 },
-      legR: { x: -84 },
-      kneeR: { x: 14 },
+      legR: { x: -112 },
+      kneeR: { x: 3 },
       ankleR: { x: 10 },
       handL: [0.34, 0.9, 0.5],
       handR: [-0.34, 0.9, 0.5],
@@ -757,10 +763,11 @@ const hollow = {
 
 const scapularPullup = {
   id: 'scapular-pullup',
-  base: [0, 1.0, 0],
+  base: [0, 0.95, 0],
   baseRot: [0, 0, 0],
+  armsStraight: true,
   duration: 2.8,
-  view: { target: [0, 1.5, 0], dist: 3.2, el: 6 },
+  view: { target: [0, 1.15, 0], dist: 4.1, el: 6 },
   props: [{ type: 'bar', y: 2.1, z: 0, span: 1.5 }],
   poles: { elbowL: [0.3, 0, 1], elbowR: [-0.3, 0, 1] },
   hud: [
@@ -770,6 +777,7 @@ const scapularPullup = {
   frames: [
     f(0, {
       hips: { y: 0 },
+      shrug: 16,
       spine: { x: 2 },
       neck: { x: 2 },
       head: { x: -2 },
@@ -781,7 +789,8 @@ const scapularPullup = {
       handR: [-0.21, 2.065, 0.02]
     }),
     f(0.5, {
-      hips: { y: 0.07 },
+      hips: { y: 0.06 },
+      shrug: -12,
       spine: { x: -2 },
       neck: { x: 0 },
       head: { x: -2 },
@@ -794,6 +803,7 @@ const scapularPullup = {
     }),
     f(1, {
       hips: { y: 0 },
+      shrug: 16,
       spine: { x: 2 },
       neck: { x: 2 },
       head: { x: -2 },

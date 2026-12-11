@@ -1,16 +1,16 @@
 # Modelo do atleta
 
-`athlete.glb` é o **X Bot** (rig Mixamo, malha com anatomia proporcional), distribuído nos exemplos do
-three.js (`examples/models/gltf/Xbot.glb`). Animações embutidas foram removidas para reduzir o tamanho.
-Personagens Mixamo são gratuitos para uso em projetos pessoais e comerciais, mas **não podem ser
-redistribuídos isoladamente**; confira os termos em https://www.mixamo.com/ antes de reutilizar o arquivo.
+`athlete.glb` (+ `athlete-hair.glb`) é o **Superhero Male** do pacote *Universal Base Characters*
+da **Quaternius** (https://quaternius.com), licença **CC0 (domínio público)**: uso livre, inclusive
+comercial, sem atribuição obrigatória. Foi otimizado com gltf-transform (texturas WebP, animações removidas,
+cabelo/barba curtos combinados).
+
+O esqueleto segue a nomenclatura Unreal (`pelvis`, `spine_01..03`, `upperarm_l`, `thigh_l`, ...), que
+`src/three/athlete.js` mapeia para os nomes canônicos (estilo Mixamo). Esqueletos Mixamo também funcionam.
 
 ## Trocar por outro personagem
 
-Qualquer GLB com esqueleto Mixamo (`mixamorig:Hips`, `Spine`, `LeftArm`, ...) funciona sem mudar código:
-
-1. Baixe o personagem em T-pose no Mixamo (FBX) e converta para GLB (Blender ou `fbx2gltf`).
-2. Salve como `app/public/models/athlete.glb`.
-3. Teste: `npm run build && npm run preview` e, em outro terminal, `node tools/check-athlete.mjs`.
+1. Salve o GLB rigado em T/A-pose como `app/public/models/athlete.glb` (cabelo opcional em `athlete-hair.glb`).
+2. `npm run build && npm run preview` e, em outro terminal, `node tools/check-athlete.mjs`.
 
 Para testar sem substituir, coloque `outro.glb` nesta pasta e abra o app com `?athlete=outro`.

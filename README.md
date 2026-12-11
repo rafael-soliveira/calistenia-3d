@@ -7,7 +7,7 @@ Programa de calistenia para hipertrofia com **manequim 3D articulado**, treino g
 ## O que tem dentro
 
 - **Programa Full Body A/B**, 3× por semana (seg/qua/sex), ciclo de 8 semanas com deload na semana 8.
-- **16 exercícios com animação 3D**: atleta GLB rigado (esqueleto Mixamo) renderizado em estúdio PBR (iluminação por imagem, sombras suaves, verniz, reflexos, tone mapping ACES). O movimento vem de um esqueleto-guia e é retargetado ao modelo com IK de 2 ossos, então mãos ficam na barra e pés no chão qualquer que seja o personagem. Se o GLB não carregar, o app cai para um manequim procedural.
+- **16 exercícios com animação 3D**: atleta realista rigado (Quaternius Universal Base Characters, CC0) renderizado em estúdio PBR (iluminação por imagem, sombras suaves, verniz, reflexos, tone mapping ACES). O movimento vem de um esqueleto-guia e é retargetado ao modelo com IK de 2 ossos, então mãos ficam na barra e pés no chão qualquer que seja o personagem. Se o GLB não carregar, o app cai para um manequim procedural.
 - **Responsivo**: celular (coluna única), tablet e desktop (visualizador 3D fixo ao lado das instruções).
 - **HUD de execução**: ângulos articulares calculados em tempo real (cotovelo, joelho, quadril, linha do corpo).
 - **Erro comum**: sobreposição de um "fantasma" vermelho mostrando o desvio de técnica.

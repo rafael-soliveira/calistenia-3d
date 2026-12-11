@@ -64,7 +64,7 @@ export const EXERCISES = [
     level: 'Intermediário',
     summary: 'Puxada com pegada supinada: mais bíceps e dorsais, excelente para volume de puxar no meio da semana.',
     muscles: ['Dorsais', 'Bíceps', 'Antebraço', 'Core'],
-    viewer: { clip: 'pullup', props: ['bar-high'], highlight: ['back', 'arms'] },
+    viewer: { clip: 'chinup', props: ['bar-high'], highlight: ['back', 'arms'] },
     cues: [
       { t: 'Pegada supinada', d: 'Palmas voltadas para você, mãos na largura dos ombros.' },
       { t: 'Peito na barra', d: 'Puxe imaginando levar o peito até a barra, não só o queixo.' },
@@ -225,7 +225,7 @@ export const EXERCISES = [
       { t: 'Quadril alto', d: 'Pés e mãos no chão, quadril para cima formando um "V" invertido.' },
       { t: 'Olhe entre as mãos', d: 'Cabeça neutra, olhando para o chão entre as mãos.' },
       { t: 'Desça a cabeça', d: 'Flexione os cotovelos levando o topo da cabeça em direção ao chão.' },
-      { t: 'Cotovelos à frente', d: 'Cotovelos apontam levemente à frente, não totalmente para os lados.' }
+      { t: 'Cotovelos a ~45°', d: 'Cotovelos apontam para trás e levemente para fora (~45° do tronco), nem colados nem abertos 90° para os lados.' }
     ],
     errors: [
       'Quadril baixo, transformando em flexão normal.',

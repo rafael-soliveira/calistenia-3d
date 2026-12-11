@@ -21,6 +21,8 @@ const MODEL_URL = (() => {
 const DRIVER_LEG = 0.82; // upper leg + lower leg
 const DRIVER_ARM = 0.58; // upper arm + forearm
 const DRIVER_SOLE = 0.057; // ankle joint to sole
+const DRIVER_HEIGHT = 1.79; // head top to sole when standing
+const DRIVER_PALM = 0.045; // wrist joint to palm centre (the grip point of every hand target)
 
 const Z = new THREE.Vector3(0, 0, 1);
 // Canonical bone names are the Mixamo ones (Hips, Spine1, LeftUpLeg, LeftHandIndex2...).
@@ -46,9 +48,29 @@ let templatePromise = null;
 
 export function loadAthleteTemplate() {
   if (!templatePromise) {
-    templatePromise = new GLTFLoader().loadAsync(MODEL_URL).then((gltf) => {
-      prepareTemplate(gltf.scene);
-      return gltf.scene;
+    const loader = new GLTFLoader();
+    const hairUrl = MODEL_URL.replace(/\.glb$/, '-hair.glb');
+    templatePromise = Promise.all([
+      loader.loadAsync(MODEL_URL),
+      loader.loadAsync(hairUrl).catch(() => null) // hair/beard are optional
+    ]).then(([body, hair]) => {
+      const scene = body.scene;
+      scene.updateMatrixWorld(true);
+      if (hair) {
+        // hair and beard are authored in the body's rest pose: glue them to the head bone
+        let head = null;
+        scene.traverse((o) => {
+          if (o.isBone && norm(o.name) === 'Head') head = o;
+        });
+        const parts = [...hair.scene.children];
+        if (head) parts.forEach((part) => {
+          scene.add(part);
+          part.userData.hair = true;
+          head.attach(part);
+        });
+      }
+      prepareTemplate(scene);
+      return scene;
     });
     templatePromise.catch(() => {
       templatePromise = null;
@@ -162,6 +184,13 @@ export function createAthlete(template, { ghost = false } = {}) {
   const meshes = [];
   root.traverse((o) => {
     if (!o.isSkinnedMesh && !o.isMesh) return;
+    const matName = o.material?.name || '';
+    const isHair = /hair/i.test(matName) || o.userData.hair || o.parent?.userData?.hair;
+    const isEye = /eye/i.test(matName);
+    if (ghost && (isHair || isEye)) {
+      o.visible = false;
+      return;
+    }
     meshes.push(o);
     const isJoint = /joint/i.test(o.material?.name || '') || /joint/i.test(o.name);
     let m;
@@ -175,6 +204,16 @@ export function createAthlete(template, { ghost = false } = {}) {
         depthWrite: false,
         roughness: 0.6
       });
+    } else if (isHair) {
+      // hair cards: authored white with an alpha mask, tinted here
+      m = o.material.clone();
+      m.color.set(0x2a1d15);
+      m.alphaTest = 0.4;
+      m.transparent = false;
+      m.depthWrite = true;
+      m.side = THREE.DoubleSide;
+      m.roughness = 0.55;
+      m.metalness = 0;
     } else if (o.material?.map || o.material?.normalMap) {
       // photographic/authored materials: keep every map, alpha and tint from the model
       m = o.material.clone();
@@ -219,7 +258,8 @@ export function createAthlete(template, { ghost = false } = {}) {
   const lenOf = (a, b) => wp(bones[a]).distanceTo(wp(bones[b]));
   const legLen = lenOf('LeftUpLeg', 'LeftLeg') + lenOf('LeftLeg', 'LeftFoot');
   const armLen = lenOf('LeftArm', 'LeftForeArm') + lenOf('LeftForeArm', 'LeftHand');
-  const scale = Math.max(DRIVER_LEG / legLen, DRIVER_ARM / armLen);
+  const box0 = new THREE.Box3().setFromObject(root);
+  const scale = DRIVER_HEIGHT / (box0.max.y - box0.min.y);
   group.scale.setScalar(scale);
   group.updateMatrixWorld(true);
 
@@ -247,19 +287,64 @@ export function createAthlete(template, { ghost = false } = {}) {
     rest[name] = entry;
   }
 
-  // ---- grip: curl the fingers a little so hands wrap the bars
+  // ---- shoulder girdle: scapular elevation / depression (clavicle swings about the chest's front axis)
+  const clavicles = ['Left', 'Right'].map((sd) => ({ bone: bones[`${sd}Shoulder`], rest: bones[`${sd}Shoulder`]?.quaternion.clone(), sign: sd === 'Left' ? 1 : -1 }));
+  const _cv = new THREE.Quaternion();
+  function poseShoulders(chestQ, shrugDeg) {
+    for (const c of clavicles) {
+      if (!c.bone) continue;
+      c.bone.parent.getWorldQuaternion(tmpQ2);
+      const front = new THREE.Vector3(0, 0, 1).applyQuaternion(chestQ);
+      _cv.setFromAxisAngle(front, c.sign * shrugDeg * (Math.PI / 180));
+      setWorld(c.bone, _cv.multiply(tmpQ2.multiply(c.rest)).clone());
+    }
+  }
+
+  // ---- fingers: closed around bars, relaxed on the floor (animated per frame)
+  const CURL_AXIS = new THREE.Vector3(1, 0, 0); // flexion axis of the finger bones (Y is the bone's long axis)
+  const fingers = [];
   for (const side of ['Left', 'Right']) {
-    for (const finger of ['Index', 'Middle', 'Ring', 'Pinky']) {
+    for (const finger of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']) {
       for (let i = 1; i <= 3; i++) {
         const b = bones[`${side}Hand${finger}${i}`];
         if (!b) continue;
-        b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (side === 'Left' ? -1 : 1) * (i === 1 ? 0.9 : 1.15)));
+        const thumb = finger === 'Thumb';
+        fingers.push({
+          bone: b,
+          rest: b.quaternion.clone(),
+          closed: thumb ? 0.35 : i === 1 ? 0.95 : 1.2,
+          relaxed: thumb ? 0.08 : 0.22,
+          sign: side === 'Left' ? -1 : 1
+        });
       }
     }
-    for (let i = 1; i <= 3; i++) {
-      const b = bones[`${side}HandThumb${i}`];
-      if (b) b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (side === 'Left' ? -1 : 1) * 0.25));
+  }
+  const _fq = new THREE.Quaternion();
+  let gripNow = 0;
+  function setGrip(amount) {
+    gripNow += (amount - gripNow) * 0.25;
+    for (const f of fingers) {
+      const angle = f.relaxed + (f.closed - f.relaxed) * gripNow;
+      f.bone.quaternion.copy(f.rest).multiply(_fq.setFromAxisAngle(CURL_AXIS, f.sign * angle));
     }
+  }
+
+  // distance from the wrist bone to the middle of the palm, to match the driver's grip point
+  const gripDist = {};
+  for (const s of ['Left', 'Right']) {
+    const mid = bones[`${s}HandMiddle1`];
+    gripDist[s] = mid ? wp(bones[`${s}Hand`]).distanceTo(wp(mid)) * 0.62 : DRIVER_PALM;
+  }
+
+  // ball-of-foot contact point in each foot bone's local frame (for toes-on-floor poses)
+  const ballContact = {};
+  for (const sd of ['Left', 'Right']) {
+    const ball = bones[`${sd}ToeBase`] || bones[`${sd}Toe`];
+    const foot = bones[`${sd}Foot`];
+    if (!ball) continue;
+    const ballH = Math.max(0.01, wp(ball).y - box.min.y);
+    const off = wp(ball).sub(wp(foot)).sub(new THREE.Vector3(0, ballH, 0));
+    ballContact[sd] = off.applyQuaternion(rest[`${sd}Foot`].q0.clone().invert());
   }
 
   // ---- per-frame retarget
@@ -269,6 +354,9 @@ export function createAthlete(template, { ghost = false } = {}) {
   const dqOf = (J, name) => J[name].getWorldQuaternion(new THREE.Quaternion());
   const dpOf = (J, name) => J[name].getWorldPosition(new THREE.Vector3());
   const lastPole = { L: new THREE.Vector3(0, -0.2, -1), R: new THREE.Vector3(0, -0.2, -1), KL: new THREE.Vector3(0, 0, 1), KR: new THREE.Vector3(0, 0, 1) };
+
+  const bodyRot = new THREE.Quaternion(); // pitch the solver applies to the whole body
+  const BODY_AXIS = new THREE.Vector3(1, 0, 0);
 
   function setWorld(b, Q) {
     b.parent.getWorldQuaternion(tmpQ2).invert();
@@ -293,7 +381,7 @@ export function createAthlete(template, { ghost = false } = {}) {
     p.addScaledVector(dir, -p.dot(dir));
     if (p.length() > 0.012) lastPole[key].copy(p.normalize());
     void fallbackSign;
-    return lastPole[key];
+    return lastPole[key].clone().applyQuaternion(bodyRot);
   }
 
   // describes one limb chain: driver joints, GLB bones and the contact target
@@ -319,78 +407,111 @@ export function createAthlete(template, { ghost = false } = {}) {
     }
   }
 
-  const _A = new THREE.Matrix3();
-  const _b = new THREE.Vector3();
-
-  /** Least-squares hips shift so constrained hands/feet keep their contacts. */
-  function solveHips(items) {
+  let supinate = false; // palms facing the athlete (chin-up): twist the forearm 180°
+  /**
+   * Full-body contact solve: finds a hips translation and a body pitch so that every
+   * planted hand/foot keeps its contact despite the model's different proportions.
+   */
+  function solveBody(items, P0) {
     const active = items.filter((c) => c.constrained);
-    const delta = new THREE.Vector3();
-    if (!active.length) return delta;
-    for (let it = 0; it < 4; it++) {
-      const A = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-      _b.set(0, 0, 0);
+    const t = new THREE.Vector3();
+    let th = 0;
+    if (!active.length) return { t, th };
+    const q = new THREE.Quaternion();
+    for (let it = 0; it < 6; it++) {
+      q.setFromAxisAngle(BODY_AXIS, th);
+      const A = Array.from({ length: 4 }, () => new Array(4).fill(0));
+      const bv = [0, 0, 0, 0];
       for (const c of active) {
-        const v = c.S.clone().add(delta).sub(c.T);
+        const r = c.S0.clone().sub(P0).applyQuaternion(q);
+        const S = P0.clone().add(t).add(r);
+        const v = S.sub(c.T);
         const d = Math.max(v.length(), 1e-4);
         const n = v.divideScalar(d);
-        const r = d - c.want;
-        A[0] += n.x * n.x; A[1] += n.x * n.y; A[2] += n.x * n.z;
-        A[3] += n.y * n.x; A[4] += n.y * n.y; A[5] += n.y * n.z;
-        A[6] += n.z * n.x; A[7] += n.z * n.y; A[8] += n.z * n.z;
-        _b.addScaledVector(n, r);
+        const res = d - c.want;
+        const dth = n.dot(new THREE.Vector3().crossVectors(BODY_AXIS, r));
+        const J = [n.x, n.y, n.z, dth];
+        for (let i = 0; i < 4; i++) {
+          bv[i] += J[i] * res;
+          for (let k = 0; k < 4; k++) A[i][k] += J[i] * J[k];
+        }
       }
-      const lambda = 0.05;
-      A[0] += lambda; A[4] += lambda; A[8] += lambda;
-      _A.set(...A);
-      if (Math.abs(_A.determinant()) < 1e-9) break;
-      delta.sub(_b.applyMatrix3(_A.invert()));
+      A[0][0] += 0.05; A[1][1] += 0.05; A[2][2] += 0.05; A[3][3] += 0.6;
+      // gaussian elimination
+      for (let i = 0; i < 4; i++) {
+        let piv = i;
+        for (let k = i + 1; k < 4; k++) if (Math.abs(A[k][i]) > Math.abs(A[piv][i])) piv = k;
+        [A[i], A[piv]] = [A[piv], A[i]];
+        [bv[i], bv[piv]] = [bv[piv], bv[i]];
+        if (Math.abs(A[i][i]) < 1e-9) return { t: new THREE.Vector3(), th: 0 };
+        for (let k = i + 1; k < 4; k++) {
+          const f = A[k][i] / A[i][i];
+          for (let m = i; m < 4; m++) A[k][m] -= f * A[i][m];
+          bv[k] -= f * bv[i];
+        }
+      }
+      const x = [0, 0, 0, 0];
+      for (let i = 3; i >= 0; i--) {
+        let sum = bv[i];
+        for (let k = i + 1; k < 4; k++) sum -= A[i][k] * x[k];
+        x[i] = sum / A[i][i];
+      }
+      t.x -= x[0]; t.y -= x[1]; t.z -= x[2]; th -= x[3];
+      th = Math.max(-0.45, Math.min(0.45, th));
     }
-    return delta.clampLength(0, 0.6);
+    t.clampLength(0, 0.6);
+    return { t, th };
   }
 
-  function solveChain(J, c, target) {
+  function solveChain(J, c, target, contact) {
     const [upper, mid, end] = c.bones;
     const [nU, nM, nE] = c.boneNames;
+    // a limb planted on a bar/floor keeps its absolute hand/foot orientation; a free one follows the body
     const dEndQ = dqOf(J, c.dEnd);
-    const pole = poleOf(J, c.dUpper, c.dMid, c.dEnd, c.key).clone();
+    if (!contact) dEndQ.premultiply(bodyRot);
+    const pole = poleOf(J, c.dUpper, c.dMid, c.dEnd, c.key);
 
     const S = wp(upper);
     const L1 = wp(mid).distanceTo(S);
     const L2 = wp(end).distanceTo(wp(mid));
     const { E, T } = solveElbow(S, target, L1, L2, pole);
 
-    const fUpper = new THREE.Vector3(0, 0, 1).applyQuaternion(dqOf(J, c.dUpper));
+    const fUpper = new THREE.Vector3(0, 0, 1).applyQuaternion(dqOf(J, c.dUpper).premultiply(bodyRot));
     setWorld(upper, frameFor(nU, E.clone().sub(S), fUpper));
-    const fMid = new THREE.Vector3(0, 0, 1).applyQuaternion(dqOf(J, c.dMid));
+    const fMid = new THREE.Vector3(0, 0, supinate && c.isArm ? -1 : 1).applyQuaternion(dqOf(J, c.dMid).premultiply(bodyRot));
     setWorld(mid, frameFor(nM, T.clone().sub(E), fMid));
 
     if (c.isArm) {
       const a = new THREE.Vector3(0, -1, 0).applyQuaternion(dEndQ);
-      const f = new THREE.Vector3(0, 0, 1).applyQuaternion(dEndQ);
+      const f = new THREE.Vector3(0, 0, supinate ? -1 : 1).applyQuaternion(dEndQ);
       setWorld(end, frameFor(nE, a, f));
     } else {
       orient(nE, dEndQ);
     }
   }
 
-  function update(J, ik = {}) {
-    // root + spine follow the driver; hips position is solved below
+  function update(J, ik = {}, opts = {}) {
+    supinate = !!opts.supinated;
+    setGrip(opts.grip ?? 1);
     const hips = bones.Hips;
     const driverHips = dpOf(J, 'hips');
-    const place = (pos) => {
-      hips.position.copy(hips.parent.worldToLocal(pos.clone()));
-      orient('Hips', dqOf(J, 'hips'));
-    };
-    place(driverHips);
 
-    const spineQ = dqOf(J, 'spine');
-    const chestQ = dqOf(J, 'chest');
-    orient('Spine', spineQ);
-    orient('Spine1', tmpQ.copy(spineQ).slerp(chestQ, 0.5).clone());
-    orient('Spine2', chestQ);
-    orient('Neck', dqOf(J, 'neck'));
-    orient('Head', dqOf(J, 'head'));
+    // root + spine + head follow the driver (rotated by the solver's body pitch)
+    const poseTorso = (pos) => {
+      hips.position.copy(hips.parent.worldToLocal(pos.clone()));
+      const R = (name) => dqOf(J, name).premultiply(bodyRot);
+      orient('Hips', R('hips'));
+      const spineQ = R('spine');
+      const chestQ = R('chest');
+      orient('Spine', spineQ);
+      orient('Spine1', tmpQ.copy(spineQ).slerp(chestQ, 0.5).clone());
+      orient('Spine2', chestQ);
+      orient('Neck', R('neck'));
+      orient('Head', R('head'));
+      poseShoulders(chestQ, opts.shrug || 0);
+    };
+    bodyRot.identity();
+    poseTorso(driverHips);
 
     // contact targets for each limb
     const items = chains.map((c) => {
@@ -400,26 +521,42 @@ export function createAthlete(template, { ghost = false } = {}) {
       // IK-driven limbs are contacts; so are feet the driver keeps on the floor
       const grounded = !c.isArm && Td.y - DRIVER_SOLE < 0.03;
       const constrained = Boolean(ik[c.ikFlag]) || grounded;
-      const ext = Math.min(0.995, Td.distanceTo(Sd) / c.driverLen);
+      let ext = Math.min(0.995, Td.distanceTo(Sd) / c.driverLen);
+      if (!c.isArm && opts.legsStraight) ext = 0.995; // plank-type holds keep the knees locked
+      if (c.isArm && opts.armsStraight) ext = 0.995; // scapular work: elbows stay locked
       const T = Td.clone();
-      if (!c.isArm) T.add(new THREE.Vector3(0, -DRIVER_SOLE + ankleHeight, 0).applyQuaternion(endQ));
-      return { c, Sd, Td, T, constrained, ext, S: wp(c.bones[0]), want: ext * c.len };
+      if (c.isArm) {
+        const handDir = new THREE.Vector3(0, -1, 0).applyQuaternion(endQ);
+        T.addScaledVector(handDir, DRIVER_PALM - gripDist[c.side === 'L' ? 'Left' : 'Right']);
+      } else {
+        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(endQ);
+        const toesDown = Math.asin(Math.max(-1, Math.min(1, -fwd.y)));
+        const bc = ballContact[c.side === 'L' ? 'Left' : 'Right'];
+        if (toesDown > 0.45 && bc) {
+          // heel up: plant the ball of the foot where the driver's ball of foot is
+          const driverBall = Td.clone().add(new THREE.Vector3(0, -DRIVER_SOLE, 0.12).applyQuaternion(endQ));
+          const footQ = endQ.clone().multiply(rest[c.boneNames[2]].q0);
+          T.copy(driverBall).sub(bc.clone().applyQuaternion(footQ));
+        } else {
+          T.add(new THREE.Vector3(0, -DRIVER_SOLE + ankleHeight, 0).applyQuaternion(endQ));
+        }
+      }
+      return { c, Sd, Td, T, constrained, ext, S0: wp(c.bones[0]), want: ext * c.len };
     });
 
-    const delta = solveHips(items);
-    if (delta.lengthSq() > 0) {
-      place(driverHips.clone().add(delta));
-      items.forEach((it) => it.S.add(delta));
-    }
+    const { t, th } = solveBody(items, driverHips);
+    bodyRot.setFromAxisAngle(BODY_AXIS, th);
+    poseTorso(driverHips.clone().add(t));
 
     for (const it of items) {
       let target = it.T;
       if (!it.constrained) {
-        // free limb: keep the driver's extension ratio and direction
-        target = it.S.clone().add(it.Td.clone().sub(it.Sd).multiplyScalar(it.c.len / it.c.driverLen));
+        // free limb: keep the driver's extension ratio and direction, rotated with the body
+        const S = wp(it.c.bones[0]);
+        target = S.add(it.Td.clone().sub(it.Sd).applyQuaternion(bodyRot).multiplyScalar(it.c.len / it.c.driverLen));
       }
       if (!it.c.isArm && target.y < ankleHeight) target = target.clone().setY(ankleHeight); // never sink into the floor
-      solveChain(J, it.c, target);
+      solveChain(J, it.c, target, it.constrained);
     }
   }
 
