@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createMannequin } from './mannequin.js';
 import { buildProps } from './props.js';
+import { loadAthleteTemplate, createAthlete } from './athlete.js';
 import { getClip } from './clips.js';
 
 const D = Math.PI / 180;
@@ -81,6 +82,7 @@ function applyPose(mannequin, pose, clip) {
     )
   );
 
+  mannequin.ik = { handL: !!pose.handL, handR: !!pose.handR, footL: !!pose.footL, footR: !!pose.footR };
   for (const name of JOINT_NAMES) applyEuler(J[name], pose[name]);
   mannequin.group.updateMatrixWorld(true);
 
@@ -165,6 +167,7 @@ export class ExerciseViewer {
     this._disposed = false;
 
     this.scene = new THREE.Scene();
+    if (typeof window !== 'undefined') window.__viewer = this; // handy for QA scripts
 
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.05, 60);
     this.renderer = new THREE.WebGLRenderer({
@@ -201,6 +204,24 @@ export class ExerciseViewer {
         poles: this.clip.error.poles || this.clip.poles
       };
     }
+
+    this.athlete = null;
+    this.ghostAthlete = null;
+    loadAthleteTemplate()
+      .then((template) => {
+        if (this._disposed) return;
+        this.athlete = createAthlete(template);
+        this.athlete.setHighlight(this._highlight ?? this.clip.highlight ?? []);
+        this.scene.add(this.athlete.group);
+        this.mannequin.group.visible = false;
+        if (this.ghost) {
+          this.ghostAthlete = createAthlete(template, { ghost: true });
+          this.ghostAthlete.group.visible = this.errorOn;
+          this.scene.add(this.ghostAthlete.group);
+          this.ghost.group.visible = false;
+        }
+      })
+      .catch((err) => console.warn('Atleta 3D indisponível, usando manequim simples.', err));
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -328,6 +349,8 @@ export class ExerciseViewer {
     if (this.ghost) {
       applyPose(this.ghost, samplePose(this.errorClip.frames, phase), this.errorClip);
     }
+    this.athlete?.update(this.mannequin.joints, this.mannequin.ik);
+    if (this.ghostAthlete && this.errorOn) this.ghostAthlete.update(this.ghost.joints, this.ghost.ik);
 
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
@@ -350,7 +373,8 @@ export class ExerciseViewer {
 
   setError(value) {
     this.errorOn = value;
-    if (this.ghost) this.ghost.group.visible = value;
+    if (this.ghostAthlete) this.ghostAthlete.group.visible = value;
+    else if (this.ghost) this.ghost.group.visible = value;
   }
 
   setCamera(preset) {
@@ -372,7 +396,9 @@ export class ExerciseViewer {
   }
 
   setHighlight(keys) {
+    this._highlight = keys;
     this.mannequin.setHighlight(keys);
+    this.athlete?.setHighlight(keys);
   }
 
   getHudValues() {
@@ -422,6 +448,8 @@ export class ExerciseViewer {
     this.resizeObserver.disconnect();
     this.controls.dispose();
     this.mannequin.dispose();
+    this.athlete?.dispose();
+    this.ghostAthlete?.dispose();
     if (this.ghost) this.ghost.dispose();
     this.scene.traverse((o) => {
       if (o.isMesh) {

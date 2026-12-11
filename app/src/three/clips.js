@@ -88,8 +88,8 @@ const dips = {
 
 function makePullup(id, handX) {
   const hands = {
-    handL: [handX, 2.11, 0.12],
-    handR: [-handX, 2.11, 0.12]
+    handL: [handX, 2.065, 0.12],
+    handR: [-handX, 2.065, 0.12]
   };
   const hang = {
     hips: { y: 0 },
@@ -151,8 +151,8 @@ const chinup = makePullup('chinup', 0.19);
 function makeRow(id, opts) {
   const { base, baseRot, handY, handZ, footZ, topDelta, duration } = opts;
   const hands = {
-    handL: [0.22, handY, handZ],
-    handR: [-0.22, handY, handZ]
+    handL: [0.22, handY - 0.045, handZ],
+    handR: [-0.22, handY - 0.045, handZ]
   };
   const feet = {
     footL: [0.14, 0.035, footZ],
@@ -232,8 +232,8 @@ const legRaise = {
       kneeL: { x: 6 },
       legR: { x: -4 },
       kneeR: { x: 6 },
-      handL: [0.21, 2.11, 0.02],
-      handR: [-0.21, 2.11, 0.02]
+      handL: [0.21, 2.065, 0.02],
+      handR: [-0.21, 2.065, 0.02]
     }),
     f(0.45, {
       hips: { y: 0.01, z: 0.03 },
@@ -242,8 +242,8 @@ const legRaise = {
       kneeL: { x: 10 },
       legR: { x: -96 },
       kneeR: { x: 10 },
-      handL: [0.21, 2.11, 0.02],
-      handR: [-0.21, 2.11, 0.02]
+      handL: [0.21, 2.065, 0.02],
+      handR: [-0.21, 2.065, 0.02]
     }),
     f(0.62, {
       hips: { y: 0.02, z: 0.05 },
@@ -252,8 +252,8 @@ const legRaise = {
       kneeL: { x: 5 },
       legR: { x: -112 },
       kneeR: { x: 5 },
-      handL: [0.21, 2.11, 0.02],
-      handR: [-0.21, 2.11, 0.02]
+      handL: [0.21, 2.065, 0.02],
+      handR: [-0.21, 2.065, 0.02]
     }),
     f(1, {
       hips: { y: 0 },
@@ -262,8 +262,8 @@ const legRaise = {
       kneeL: { x: 6 },
       legR: { x: -4 },
       kneeR: { x: 6 },
-      handL: [0.21, 2.11, 0.02],
-      handR: [-0.21, 2.11, 0.02]
+      handL: [0.21, 2.065, 0.02],
+      handR: [-0.21, 2.065, 0.02]
     })
   ]
 };
@@ -777,8 +777,8 @@ const scapularPullup = {
       kneeL: { x: 10 },
       legR: { x: 6 },
       kneeR: { x: 10 },
-      handL: [0.21, 2.11, 0.02],
-      handR: [-0.21, 2.11, 0.02]
+      handL: [0.21, 2.065, 0.02],
+      handR: [-0.21, 2.065, 0.02]
     }),
     f(0.5, {
       hips: { y: 0.07 },
@@ -789,8 +789,8 @@ const scapularPullup = {
       kneeL: { x: 12 },
       legR: { x: 2 },
       kneeR: { x: 12 },
-      handL: [0.21, 2.11, 0.02],
-      handR: [-0.21, 2.11, 0.02]
+      handL: [0.21, 2.065, 0.02],
+      handR: [-0.21, 2.065, 0.02]
     }),
     f(1, {
       hips: { y: 0 },
@@ -801,8 +801,8 @@ const scapularPullup = {
       kneeL: { x: 10 },
       legR: { x: 6 },
       kneeR: { x: 10 },
-      handL: [0.21, 2.11, 0.02],
-      handR: [-0.21, 2.11, 0.02]
+      handL: [0.21, 2.065, 0.02],
+      handR: [-0.21, 2.065, 0.02]
     })
   ]
 };
