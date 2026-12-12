@@ -384,6 +384,7 @@ export class ExerciseViewer {
     return {
       grip: this.grip,
       supinated: !!this.clip.supinated,
+      palmsDown: !!this.clip.palmsDown,
       legsStraight: !!this.clip.legsStraight,
       armsStraight: !!this.clip.armsStraight,
       shrug: this.mannequin.extras?.shrug || 0,

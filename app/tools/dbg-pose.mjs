@@ -15,7 +15,7 @@ const r = await page.evaluate((ph) => {
   return {
     ik: v.mannequin.ik,
     driver: { hips: dj('hips'), chest: dj('chest'), armL: dj('armL'), wristL: dj('wristL'), legL: dj('legL'), ankleL: dj('ankleL'), legR: dj('legR'), kneeR: dj('kneeR'), ankleR: dj('ankleR'), head: dj('head') },
-    athlete: { hips: ab('pelvis'), spine3: ab('spine_03'), armL: ab('upperarm_l'), elbowL: ab('lowerarm_l'), handL: ab('hand_l'), thighL: ab('thigh_l'), kneeL: ab('calf_l'), footL: ab('foot_l'), thighR: ab('thigh_r'), kneeR: ab('calf_r'), footR: ab('foot_r'), head: ab('Head') }
+    athlete: { hips: ab('pelvis'), spine3: ab('spine_03'), armL: ab('upperarm_l'), elbowL: ab('lowerarm_l'), armR: ab('upperarm_r'), elbowR: ab('lowerarm_r'), handR: ab('hand_r'), handL: ab('hand_l'), thighL: ab('thigh_l'), kneeL: ab('calf_l'), footL: ab('foot_l'), thighR: ab('thigh_r'), kneeR: ab('calf_r'), footR: ab('foot_r'), head: ab('Head') }
   };
 }, ph);
 console.log(JSON.stringify(r));

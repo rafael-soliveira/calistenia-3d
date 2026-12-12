@@ -14,6 +14,7 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 await page.setViewport({ width: SIZE + 32, height: 900, deviceScaleFactor: 1 });
+if (process.env.FOCUS) await page.evaluateOnNewDocument((f) => { window.__focus = f.split(',').map(Number); }, process.env.FOCUS);
 await page.goto(`${base}/#/exercicio/${id}`, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => window.__viewer && window.__viewer.athlete, { timeout: 30000 });
 await page.addStyleTag({ content: '.hud,.viewer-hint,.viewer-badge{display:none!important}' });
@@ -22,6 +23,14 @@ await page.evaluate((cam, err) => {
   v.setPlaying(false);
   v.setCamera(cam);
   if (err === '1') v.setError(true);
+  const f = window.__focus;
+  if (f) {
+    const [x, y, z, d, az = 0, el = 12] = f;
+    const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180;
+    v.controls.target.set(x, y, z);
+    v.camera.position.set(x + Math.sin(a) * Math.cos(e) * d, y + Math.sin(e) * d, z + Math.cos(a) * Math.cos(e) * d);
+    v.controls.update();
+  }
 }, cam, err);
 const el = await page.$('.viewer-canvas');
 const shots = [];

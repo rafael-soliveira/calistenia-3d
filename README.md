@@ -95,3 +95,16 @@ app/
 ## Aviso
 
 App educacional. As animações são simulações de referência e não substituem a avaliação de um profissional de educação física ou médico. Interrompa qualquer exercício que cause dor.
+
+
+## Referências de técnica
+
+As posturas das animações foram conferidas contra estas fontes (e contra uma auditoria automática de penetração no chão, `app/tools/audit.mjs`):
+
+- Flexão: [ACE](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/), [NASM](https://www.nasm.org/resource-center/exercise-library/push-up) — palmas no chão, dedos à frente, cotovelos ~45° do tronco, linha reta cabeça–calcanhar.
+- Barra fixa: [ACE](https://www.acefitness.org/resources/everyone/exercise-library/191/pull-ups/), [NASM](https://www.nasm.org/resource-center/exercise-library/pull-up) — pegada um pouco além dos ombros, escápulas para baixo e para trás, pendurado completo, queixo acima da barra.
+- Chin-up: [ACE](https://www.acefitness.org/resources/everyone/exercise-library/190/chin-ups/).
+- Remada invertida: [Healthline](https://www.healthline.com/health/fitness/australian-pull-up) — corpo reto, peito à barra, escápulas retraídas.
+- Búlgaro: [NASM](https://www.nasm.org/resource-center/exercise-library/bulgarian-split-squat), [Experience Life](https://experiencelife.lifetime.life/article/check-your-bulgarian-split-squat-form-with-these-4-expert-cues/) — pés na largura do quadril, banco à altura do joelho, ~90° nos dois joelhos.
+- Ponte unilateral e elevação de pernas: [Healthline](https://www.healthline.com/health/fitness-exercise/glute-bridge-variations), [Healthline](https://www.healthline.com/health/fitness/hanging-knee-raises).
+- Dips: [Healthline](https://www.healthline.com/health/fitness-exercise/weighted-dips.html) — leve inclinação à frente, braço paralelo ao chão (~90°).

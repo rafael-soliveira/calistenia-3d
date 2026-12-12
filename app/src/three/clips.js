@@ -307,7 +307,7 @@ const pushup = {
       footR: [-0.14, 0.125, -0.78], toes: 68
     }),
     f(0.45, {
-      hips: { y: -0.2 },
+      hips: { y: -0.175 },
       spine: { x: 2 },
       chest: { x: 1 },
       neck: { x: -6 },
@@ -318,7 +318,7 @@ const pushup = {
       footR: [-0.14, 0.125, -0.78], toes: 68
     }),
     f(0.58, {
-      hips: { y: -0.205 },
+      hips: { y: -0.18 },
       spine: { x: 2 },
       chest: { x: 1 },
       neck: { x: -6 },
@@ -431,7 +431,7 @@ const pikePushup = {
     }),
     f(0.48, {
       hips: { y: -0.04, rx: 16 },
-      armExt: 0.45,
+      armExt: 0.78,
       spine: { x: 4 },
       neck: { x: -6 },
       head: { x: -4 },
@@ -608,7 +608,7 @@ const pistol = {
       neck: { x: -2 },
       legR: { x: -16 },
       kneeR: { x: 12 },
-      ankleR: { x: 8 },
+      ankleR: { x: -12 },
       handL: [0.34, 0.9, 0.5],
       handR: [-0.34, 0.9, 0.5],
       footL: [0.12, 0.035, 0.06]
@@ -619,7 +619,7 @@ const pistol = {
       neck: { x: -2 },
       legR: { x: -70 },
       kneeR: { x: 8 },
-      ankleR: { x: 8 },
+      ankleR: { x: -12 },
       handL: [0.34, 0.9, 0.5],
       handR: [-0.34, 0.9, 0.5],
       footL: [0.12, 0.035, 0.06]
@@ -652,7 +652,7 @@ const pistol = {
       neck: { x: -2 },
       legR: { x: -16 },
       kneeR: { x: 12 },
-      ankleR: { x: 8 },
+      ankleR: { x: -12 },
       handL: [0.34, 0.9, 0.5],
       handR: [-0.34, 0.9, 0.5],
       footL: [0.12, 0.035, 0.06]
@@ -693,8 +693,8 @@ const gluteBridge = {
       chest: { x: -2 },
       neck: { x: 6 },
       head: { x: 4 },
-      armL: { x: 48, z: -14 },
-      armR: { x: 48, z: 14 },
+      armL: { x: 30, z: -14 },
+      armR: { x: 30, z: 14 },
       legR: { x: 12 },
       kneeR: { x: 2 },
       footL: [0.46, 0.035, 0.14]
@@ -705,8 +705,8 @@ const gluteBridge = {
       chest: { x: -2 },
       neck: { x: 6 },
       head: { x: 4 },
-      armL: { x: 48, z: -14 },
-      armR: { x: 48, z: 14 },
+      armL: { x: 30, z: -14 },
+      armR: { x: 30, z: 14 },
       legR: { x: 12 },
       kneeR: { x: 2 },
       footL: [0.46, 0.035, 0.14]

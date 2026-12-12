@@ -412,11 +412,14 @@ export function createAthlete(template, { ghost = false } = {}) {
    * Full-body contact solve: finds a hips translation and a body pitch so that every
    * planted hand/foot keeps its contact despite the model's different proportions.
    */
-  function solveBody(items, P0) {
+  const FLOOR_W = 3;
+  /** points of the torso/head that must stay above the floor (bone, clearance radius) */
+  const FLOOR_BONES = [['Head', 0.17], ['Spine2', 0.17], ['Spine', 0.16], ['Hips', 0.13]];
+  function solveBody(items, P0, floorPts = []) {
     const active = items.filter((c) => c.constrained);
     const t = new THREE.Vector3();
     let th = 0;
-    if (!active.length) return { t, th };
+    if (!active.length && !floorPts.length) return { t, th };
     const LT = 0.02;
     const LTH = 0.03;
     const q = new THREE.Quaternion();
@@ -427,6 +430,11 @@ export function createAthlete(template, { ghost = false } = {}) {
         const S = P0.clone().add(tt).add(c.S0.clone().sub(P0).applyQuaternion(q));
         const r = S.distanceTo(c.T) - c.want;
         sum += r * r;
+      }
+      for (const f of floorPts) {
+        const y = P0.y + tt.y + f.rel.clone().applyQuaternion(q).y;
+        const pen = Math.max(0, f.rad - y) * FLOOR_W;
+        sum += pen * pen;
       }
       return sum;
     };
@@ -443,6 +451,17 @@ export function createAthlete(template, { ghost = false } = {}) {
         const n = v.divideScalar(d);
         const res = d - c.want;
         const J = [n.x, n.y, n.z, n.dot(new THREE.Vector3().crossVectors(BODY_AXIS, r))];
+        for (let i = 0; i < 4; i++) {
+          bv[i] += J[i] * res;
+          for (let k = 0; k < 4; k++) A[i][k] += J[i] * J[k];
+        }
+      }
+      for (const f of floorPts) {
+        const r = f.rel.clone().applyQuaternion(q);
+        const y = P0.y + t.y + r.y;
+        if (y >= f.rad) continue;
+        const res = (y - f.rad) * FLOOR_W;
+        const J = [0, FLOOR_W, 0, FLOOR_W * new THREE.Vector3().crossVectors(BODY_AXIS, r).y];
         for (let i = 0; i < 4; i++) {
           bv[i] += J[i] * res;
           for (let k = 0; k < 4; k++) A[i][k] += J[i] * J[k];
@@ -510,9 +529,35 @@ export function createAthlete(template, { ghost = false } = {}) {
     }
   }
 
+  const _a = new THREE.Vector3();
+  const _l = new THREE.Vector3();
+  const _up = new THREE.Vector3(0, 1, 0);
+  /** roll the hand about its long axis until the thumb and little finger sit at the same height (palm flat on the floor) */
+  function levelHand(sd) {
+    const hand = bones[`${sd}Hand`];
+    const mid = bones[`${sd}HandMiddle1`];
+    const thumb = bones[`${sd}HandThumb1`];
+    const pinky = bones[`${sd}HandPinky1`];
+    if (!hand || !mid || !thumb || !pinky) return;
+    hand.updateWorldMatrix(true, true);
+    _a.copy(wp(mid)).sub(wp(hand)).normalize();
+    _l.copy(wp(thumb)).sub(wp(pinky));
+    _l.addScaledVector(_a, -_l.dot(_a)).normalize();
+    const want = new THREE.Vector3().crossVectors(_a, _up).normalize();
+    if (want.dot(_l) < 0) want.negate();
+    const ang = Math.atan2(new THREE.Vector3().crossVectors(_l, want).dot(_a), _l.dot(want));
+    const w = hand.getWorldQuaternion(new THREE.Quaternion());
+    setWorld(hand, new THREE.Quaternion().setFromAxisAngle(_a, ang).multiply(w));
+  }
+
+  function toesDownOf(endQ) {
+    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(endQ);
+    return Math.asin(Math.max(-1, Math.min(1, -fwd.y)));
+  }
+
   function update(J, ik = {}, opts = {}) {
     supinate = !!opts.supinated;
-    setGrip(opts.grip ?? 1);
+    setGrip(opts.palmsDown ? -0.22 : opts.grip ?? 1); // palms flat: fingers fully extended
     const hips = bones.Hips;
     const driverHips = dpOf(J, 'hips');
 
@@ -551,22 +596,23 @@ export function createAthlete(template, { ghost = false } = {}) {
         const handDir = new THREE.Vector3(0, -1, 0).applyQuaternion(endQ);
         T.addScaledVector(handDir, DRIVER_PALM - gripDist[c.side === 'L' ? 'Left' : 'Right']);
       } else {
-        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(endQ);
-        const toesDown = Math.asin(Math.max(-1, Math.min(1, -fwd.y)));
+        const toesDown = toesDownOf(endQ);
         const bc = ballContact[c.side === 'L' ? 'Left' : 'Right'];
         if (toesDown > 0.45 && bc) {
           // heel up: plant the ball of the foot where the driver's ball of foot is
           const driverBall = Td.clone().add(new THREE.Vector3(0, -DRIVER_SOLE, 0.12).applyQuaternion(endQ));
           const footQ = endQ.clone().multiply(rest[c.boneNames[2]].q0);
           T.copy(driverBall).sub(bc.clone().applyQuaternion(footQ));
+          T.y += 0.03; // toe pads hang a little below the ball bone
         } else {
           T.add(new THREE.Vector3(0, -DRIVER_SOLE + ankleHeight, 0).applyQuaternion(endQ));
         }
       }
-      return { c, Sd, Td, T, constrained, ext, S0: wp(c.bones[0]), want: ext * c.len };
+      return { c, Sd, Td, T, constrained, ext, toesDown: !c.isArm ? toesDownOf(endQ) : 0, S0: wp(c.bones[0]), want: ext * c.len };
     });
 
-    const { t, th } = solveBody(items, driverHips);
+    const floorPts = FLOOR_BONES.filter(([n]) => bones[n]).map(([n, rad]) => ({ rel: wp(bones[n]).sub(driverHips), rad }));
+    const { t, th } = solveBody(items, driverHips, floorPts);
     bodyRot.setFromAxisAngle(BODY_AXIS, th);
     poseTorso(driverHips.clone().add(t));
 
@@ -579,6 +625,19 @@ export function createAthlete(template, { ghost = false } = {}) {
       }
       if (!it.c.isArm && target.y < ankleHeight) target = target.clone().setY(ankleHeight); // never sink into the floor
       solveChain(J, it.c, target, it.constrained);
+      if (it.c.isArm && opts.palmsDown) levelHand(it.c.side === 'L' ? 'Left' : 'Right');
+      // heel up on the floor: bend the toes back so they lie flat instead of digging in
+      if (!it.c.isArm && it.toesDown > 0.45) {
+        const toe = bones[`${it.c.side === 'L' ? 'Left' : 'Right'}ToeBase`];
+        if (toe) {
+          const sd = it.c.side === 'L' ? 'Left' : 'Right';
+          const foot = bones[`${sd}Foot`];
+          foot.updateWorldMatrix(true, false);
+          // default toe orientation follows the foot from the rest pose (no frame-to-frame accumulation)
+          const base = foot.getWorldQuaternion(new THREE.Quaternion()).multiply(rest[`${sd}Foot`].q0.clone().invert()).multiply(rest[`${sd}ToeBase`].q0);
+          setWorld(toe, new THREE.Quaternion().setFromAxisAngle(BODY_AXIS, -it.toesDown * 0.9).multiply(base));
+        }
+      }
     }
   }
 
