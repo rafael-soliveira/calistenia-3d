@@ -670,6 +670,10 @@ const gluteBridge = {
   duration: 3.4,
   view: { target: [0.05, 0.3, 0], dist: 3.1, el: 17 },
   props: [],
+  palmsDown: 1,
+  palmsDir: [1, 0, 0],
+  freeArms: true,
+  armsStraight: true,
   poles: { kneeL: [0, 1, 0.1] },
   hud: [
     { type: 'hip', side: 'L', label: 'Quadril' },
@@ -681,46 +685,46 @@ const gluteBridge = {
       spine: { x: 0 },
       neck: { x: 0 },
       head: { x: 0 },
-      armL: { z: -14 },
-      armR: { z: 14 },
       legR: { x: -8 },
       kneeR: { x: 6 },
-      footL: [0.46, 0.035, -0.13]
+      footL: [0.46, 0.035, -0.13],
+      handL: [0.0, 0.035, -0.27],
+      handR: [0.0, 0.035, 0.27]
     }),
     f(0.5, {
       hips: { y: 0.25, rx: -20 },
       spine: { x: -3 },
       chest: { x: -2 },
-      neck: { x: 6 },
-      head: { x: 4 },
-      armL: { x: 30, z: -14 },
-      armR: { x: 30, z: 14 },
+      neck: { x: 0 },
+      head: { x: 0 },
       legR: { x: 12 },
       kneeR: { x: 2 },
-      footL: [0.46, 0.035, -0.13]
+      footL: [0.46, 0.035, -0.13],
+      handL: [0.0, 0.035, -0.27],
+      handR: [0.0, 0.035, 0.27]
     }),
     f(0.72, {
       hips: { y: 0.255, rx: -20 },
       spine: { x: -3 },
       chest: { x: -2 },
-      neck: { x: 6 },
-      head: { x: 4 },
-      armL: { x: 30, z: -14 },
-      armR: { x: 30, z: 14 },
+      neck: { x: 0 },
+      head: { x: 0 },
       legR: { x: 12 },
       kneeR: { x: 2 },
-      footL: [0.46, 0.035, -0.13]
+      footL: [0.46, 0.035, -0.13],
+      handL: [0.0, 0.035, -0.27],
+      handR: [0.0, 0.035, 0.27]
     }),
     f(1, {
       hips: { y: 0 },
       spine: { x: 0 },
       neck: { x: 0 },
       head: { x: 0 },
-      armL: { z: -14 },
-      armR: { z: 14 },
       legR: { x: -8 },
       kneeR: { x: 6 },
-      footL: [0.46, 0.035, -0.13]
+      footL: [0.46, 0.035, -0.13],
+      handL: [0.0, 0.035, -0.27],
+      handR: [0.0, 0.035, 0.27]
     })
   ]
 };

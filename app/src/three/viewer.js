@@ -99,7 +99,7 @@ function applyPose(mannequin, pose, clip) {
     for (const side of ['L', 'R']) {
       if (!pose[`hand${side}`]) continue;
       const wrist = J[`wrist${side}`];
-      const yA = new THREE.Vector3(0, 0, -1);
+      const yA = new THREE.Vector3(...(clip.palmsDir || [0, 0, -1]));
       const zA = new THREE.Vector3(0, -clip.palmsDown, 0);
       const xA = new THREE.Vector3().crossVectors(yA, zA);
       const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA, yA, zA));
@@ -385,6 +385,7 @@ export class ExerciseViewer {
       grip: this.grip,
       supinated: !!this.clip.supinated,
       palmsDown: !!this.clip.palmsDown,
+      freeArms: !!this.clip.freeArms,
       legsStraight: !!this.clip.legsStraight,
       armsStraight: !!this.clip.armsStraight,
       shrug: this.mannequin.extras?.shrug || 0,

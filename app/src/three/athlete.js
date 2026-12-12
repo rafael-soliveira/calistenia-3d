@@ -585,7 +585,7 @@ export function createAthlete(template, { ghost = false } = {}) {
       const endQ = dqOf(J, c.dEnd);
       // IK-driven limbs are contacts; so are feet the driver keeps on the floor
       const grounded = !c.isArm && Td.y - DRIVER_SOLE < 0.03;
-      const constrained = Boolean(ik[c.ikFlag]) || grounded;
+      const constrained = (c.isArm && opts.freeArms) ? false : Boolean(ik[c.ikFlag]) || grounded; // freeArms: hands rest on the floor but never drag the body
       let ext = Math.min(0.995, Td.distanceTo(Sd) / c.driverLen);
       if (!c.isArm && opts.legsStraight) ext = 0.995; // plank-type holds keep the knees locked
       if (c.isArm && opts.armsStraight) ext = 0.995; // scapular work: elbows stay locked
@@ -621,7 +621,10 @@ export function createAthlete(template, { ghost = false } = {}) {
       if (!it.constrained) {
         // free limb: keep the driver's extension ratio and direction, rotated with the body
         const S = wp(it.c.bones[0]);
-        target = S.add(it.Td.clone().sub(it.Sd).applyQuaternion(bodyRot).multiplyScalar(it.c.len / it.c.driverLen));
+        const rel = it.Td.clone().sub(it.Sd).applyQuaternion(bodyRot);
+        if (it.c.isArm && opts.freeArms) rel.setLength(it.want); // authored elbow extension
+        else rel.multiplyScalar(it.c.len / it.c.driverLen);
+        target = S.add(rel);
       }
       if (!it.c.isArm && target.y < ankleHeight) target = target.clone().setY(ankleHeight); // never sink into the floor
       solveChain(J, it.c, target, it.constrained);
