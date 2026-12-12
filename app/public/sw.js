@@ -1,4 +1,4 @@
-const CACHE = 'calistenia3d-v9';
+const CACHE = 'calistenia3d-v10';
 const CORE = [
   './',
   './index.html',

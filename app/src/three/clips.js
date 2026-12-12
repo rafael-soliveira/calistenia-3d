@@ -685,7 +685,7 @@ const gluteBridge = {
       armR: { z: 14 },
       legR: { x: -8 },
       kneeR: { x: 6 },
-      footL: [0.46, 0.035, 0.14]
+      footL: [0.46, 0.035, -0.13]
     }),
     f(0.5, {
       hips: { y: 0.25, rx: -20 },
@@ -697,7 +697,7 @@ const gluteBridge = {
       armR: { x: 30, z: 14 },
       legR: { x: 12 },
       kneeR: { x: 2 },
-      footL: [0.46, 0.035, 0.14]
+      footL: [0.46, 0.035, -0.13]
     }),
     f(0.72, {
       hips: { y: 0.255, rx: -20 },
@@ -709,7 +709,7 @@ const gluteBridge = {
       armR: { x: 30, z: 14 },
       legR: { x: 12 },
       kneeR: { x: 2 },
-      footL: [0.46, 0.035, 0.14]
+      footL: [0.46, 0.035, -0.13]
     }),
     f(1, {
       hips: { y: 0 },
@@ -720,7 +720,7 @@ const gluteBridge = {
       armR: { z: 14 },
       legR: { x: -8 },
       kneeR: { x: 6 },
-      footL: [0.46, 0.035, 0.14]
+      footL: [0.46, 0.035, -0.13]
     })
   ]
 };
