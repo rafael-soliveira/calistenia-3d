@@ -188,7 +188,7 @@ function makeRow(id, opts) {
     duration: duration || 3.4,
     view: { target: [0, opts.viewY || 0.72, 0.1], dist: 3.2, el: 8 },
     props: [{ type: 'bar', y: handY, z: handZ, span: 1.4 }],
-    poles: { elbowL: [0.95, 0.1, 0.1], elbowR: [-0.95, 0.1, 0.1] },
+    poles: { elbowL: [0.45, -1, 0.1], elbowR: [-0.45, -1, 0.1] },
     hud: [
       { type: 'elbow', side: 'L', label: 'Cotovelo E' },
       { type: 'shoulder', side: 'L', label: 'Ombro E' }
@@ -235,9 +235,9 @@ const legRaise = {
       hips: { y: 0 },
       shrug: -8,
       spine: { x: 0 },
-      legL: { x: -4 },
+      legL: { x: -4, z: -4 },
       kneeL: { x: 6 },
-      legR: { x: -4 },
+      legR: { x: -4, z: 4 },
       kneeR: { x: 6 },
       handL: [0.21, 2.065, 0.02],
       handR: [-0.21, 2.065, 0.02]
@@ -246,9 +246,9 @@ const legRaise = {
       hips: { y: 0.01, z: 0.03, rx: 6 },
       shrug: -8,
       spine: { x: 5 },
-      legL: { x: -96 },
+      legL: { x: -96, z: -4 },
       kneeL: { x: 10 },
-      legR: { x: -96 },
+      legR: { x: -96, z: 4 },
       kneeR: { x: 10 },
       handL: [0.21, 2.065, 0.02],
       handR: [-0.21, 2.065, 0.02]
@@ -257,9 +257,9 @@ const legRaise = {
       hips: { y: 0.02, z: 0.05, rx: 12 },
       shrug: -8,
       spine: { x: 9 },
-      legL: { x: -112 },
+      legL: { x: -112, z: -4 },
       kneeL: { x: 5 },
-      legR: { x: -112 },
+      legR: { x: -112, z: 4 },
       kneeR: { x: 5 },
       handL: [0.21, 2.065, 0.02],
       handR: [-0.21, 2.065, 0.02]
@@ -268,9 +268,9 @@ const legRaise = {
       hips: { y: 0 },
       shrug: -8,
       spine: { x: 0 },
-      legL: { x: -4 },
+      legL: { x: -4, z: -4 },
       kneeL: { x: 6 },
-      legR: { x: -4 },
+      legR: { x: -4, z: 4 },
       kneeR: { x: 6 },
       handL: [0.21, 2.065, 0.02],
       handR: [-0.21, 2.065, 0.02]
@@ -532,7 +532,7 @@ const bulgarian = {
   duration: 3.4,
   view: { target: [0, 0.7, 0], dist: 3, el: 8 },
   props: [{ type: 'bench', y: 0.44, z: -0.62, width: 0.7, depth: 0.44 }],
-  poles: { kneeL: [0.15, 0.05, 1], kneeR: [0, 0.05, 1] },
+  poles: { kneeL: [0.1, 0.05, 1], kneeR: [-0.1, -1, 0.1] },
   hud: [
     { type: 'knee', side: 'L', label: 'Joelho frente' },
     { type: 'bodyline', label: 'Tronco' }
@@ -596,7 +596,7 @@ const pistol = {
   duration: 3.6,
   view: { target: [0, 0.65, 0.05], dist: 3, el: 8 },
   props: [{ type: 'support', y: 0.88, z: 0.5, span: 1.15 }],
-  poles: { kneeL: [0.15, 0.05, 1], kneeR: [0, 0.2, 1] },
+  poles: { kneeL: [0.15, 0.05, 1], kneeR: [0, 0.2, 1], elbowL: [0.35, -1, -0.15], elbowR: [-0.35, -1, -0.15] },
   hud: [
     { type: 'knee', side: 'L', label: 'Joelho apoio' },
     { type: 'hip', side: 'R', label: 'Quadril livre' }
