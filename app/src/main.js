@@ -142,7 +142,15 @@ if (!state.profile?.name) {
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
+    const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // a new version took over: reload once so the page and its assets match
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !window.__reloaded) {
+        window.__reloaded = true;
+        location.reload();
+      }
+    });
   });
 }
 

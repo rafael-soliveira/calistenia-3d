@@ -1,4 +1,4 @@
-const CACHE = 'calistenia3d-v7';
+const CACHE = 'calistenia3d-v8';
 const CORE = [
   './',
   './index.html',
@@ -44,21 +44,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // HTML and un-hashed assets (models, manifest): network first so updates show immediately,
+  // falling back to the cache offline. Hashed JS/CSS bundles are immutable: cache first.
+  const hashed = /\/assets\/.+-[A-Za-z0-9_-]{6,}\.(js|css|woff2?)$/.test(url.pathname);
+  const networkFirst = !hashed;
+  const store = (response) => {
+    if (response && response.status === 200 && response.type === 'basic') {
+      const copy = response.clone();
+      caches.open(CACHE).then((cache) => cache.put(request, copy));
+    }
+    return response;
+  };
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => {
-          if (request.mode === 'navigate') return caches.match('./index.html');
-          return new Response('', { status: 504, statusText: 'Offline' });
-        });
-    })
+    networkFirst
+      ? fetch(request)
+          .then(store)
+          .catch(() =>
+            caches.match(request).then(
+              (cached) =>
+                cached ||
+                (request.mode === 'navigate' ? caches.match('./index.html') : new Response('', { status: 504, statusText: 'Offline' }))
+            )
+          )
+      : caches.match(request).then((cached) => cached || fetch(request).then(store))
   );
 });
