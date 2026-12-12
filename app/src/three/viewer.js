@@ -82,7 +82,7 @@ function applyPose(mannequin, pose, clip) {
     )
   );
 
-  mannequin.extras = { shrug: pose.shrug || 0 };
+  mannequin.extras = { shrug: pose.shrug || 0, armExt: pose.armExt || 0, legExt: pose.legExt || 0 };
   mannequin.ik = { handL: !!pose.handL, handR: !!pose.handR, footL: !!pose.footL, footR: !!pose.footR };
   for (const name of JOINT_NAMES) applyEuler(J[name], pose[name]);
   mannequin.group.updateMatrixWorld(true);
@@ -93,6 +93,20 @@ function applyPose(mannequin, pose, clip) {
   if (pose.footR) solveLeg(J, 'R', pose.footR, clip.poles?.kneeR, pose.toesR ?? pose.toes ?? 0);
 
   mannequin.group.updateMatrixWorld(true);
+
+  // hands planted flat on the floor: fingers forward, palm down (wrist extended ~90°)
+  if (clip.palmsDown) {
+    for (const side of ['L', 'R']) {
+      if (!pose[`hand${side}`]) continue;
+      const wrist = J[`wrist${side}`];
+      const yA = new THREE.Vector3(0, 0, -1);
+      const zA = new THREE.Vector3(0, -clip.palmsDown, 0);
+      const xA = new THREE.Vector3().crossVectors(yA, zA);
+      const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA, yA, zA));
+      wrist.quaternion.copy(wrist.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));
+    }
+    mannequin.group.updateMatrixWorld(true);
+  }
 }
 
 function solve2Bone(upper, lower, S, target, poleDir, L1, L2) {
@@ -372,7 +386,9 @@ export class ExerciseViewer {
       supinated: !!this.clip.supinated,
       legsStraight: !!this.clip.legsStraight,
       armsStraight: !!this.clip.armsStraight,
-      shrug: this.mannequin.extras?.shrug || 0
+      shrug: this.mannequin.extras?.shrug || 0,
+      armExt: this.mannequin.extras?.armExt || 0,
+      legExt: this.mannequin.extras?.legExt || 0
     };
   }
 

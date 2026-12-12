@@ -92,6 +92,7 @@ function makePullup(id, handX, supinated = false) {
     handR: [-handX, 2.065, 0.12]
   };
   const hang = {
+    armExt: 0.99,
     hips: { y: 0 },
     spine: { x: -2 },
     chest: { x: -1 },
@@ -106,7 +107,7 @@ function makePullup(id, handX, supinated = false) {
     ...hands
   };
   const top = {
-    hips: { y: 0.45 },
+    hips: { y: 0.53 },
     spine: { x: -6 },
     chest: { x: -4 },
     neck: { x: 6 },
@@ -165,6 +166,7 @@ function makeRow(id, opts) {
     chest: { x: 0 },
     neck: { x: 8 },
     head: { x: 4 },
+    armExt: 0.99,
     ...hands,
     ...feet
   };
@@ -174,6 +176,7 @@ function makeRow(id, opts) {
     chest: { x: 0 },
     neck: { x: 6 },
     head: { x: 4 },
+    armExt: 0.5,
     ...hands,
     ...feet
   };
@@ -195,23 +198,23 @@ function makeRow(id, opts) {
 }
 
 const australianRow = makeRow('australian-row', {
-  base: [0, 0.48, 0.35],
-  baseRot: [-55, 0, 0],
-  handY: 1.05,
-  handZ: -0.55,
-  footZ: 1.02,
-  topDelta: { y: 0.12, z: -0.14, lean: 0 },
-  viewY: 0.7
+  base: [0, 0.42, 0.28],
+  baseRot: [-69, 0, 0],
+  handY: 1.15,
+  handZ: -0.5,
+  footZ: 0.86,
+  topDelta: { y: 0.14, z: -0.16, lean: 0 },
+  viewY: 0.62
 });
 
 const invertedRow = makeRow('inverted-row', {
-  base: [0, 0.55, 0.45],
-  baseRot: [-45, 0, 0],
-  handY: 1.22,
-  handZ: -0.42,
-  footZ: 1.02,
-  topDelta: { y: 0.15, z: -0.1, lean: 0 },
-  viewY: 0.8
+  base: [0, 0.34, 0.3],
+  baseRot: [-79, 0, 0],
+  handY: 0.92,
+  handZ: -0.5,
+  footZ: 0.92,
+  topDelta: { y: 0.12, z: -0.14, lean: 0 },
+  viewY: 0.55
 });
 
 // ---------------------------------------------------------------- hanging leg raise
@@ -220,6 +223,7 @@ const legRaise = {
   id: 'leg-raise',
   base: [0, 1.04, 0],
   baseRot: [0, 0, 0],
+  armsStraight: true,
   duration: 3.4,
   view: { target: [0, 1.35, 0], dist: 3.4, el: 6 },
   props: [{ type: 'bar', y: 2.1, z: 0, span: 1.5 }],
@@ -229,6 +233,7 @@ const legRaise = {
   frames: [
     f(0, {
       hips: { y: 0 },
+      shrug: -8,
       spine: { x: 0 },
       legL: { x: -4 },
       kneeL: { x: 6 },
@@ -238,7 +243,8 @@ const legRaise = {
       handR: [-0.21, 2.065, 0.02]
     }),
     f(0.45, {
-      hips: { y: 0.01, z: 0.03 },
+      hips: { y: 0.01, z: 0.03, rx: 6 },
+      shrug: -8,
       spine: { x: 5 },
       legL: { x: -96 },
       kneeL: { x: 10 },
@@ -248,8 +254,9 @@ const legRaise = {
       handR: [-0.21, 2.065, 0.02]
     }),
     f(0.62, {
-      hips: { y: 0.02, z: 0.05 },
-      spine: { x: 7 },
+      hips: { y: 0.02, z: 0.05, rx: 12 },
+      shrug: -8,
+      spine: { x: 9 },
       legL: { x: -112 },
       kneeL: { x: 5 },
       legR: { x: -112 },
@@ -259,6 +266,7 @@ const legRaise = {
     }),
     f(1, {
       hips: { y: 0 },
+      shrug: -8,
       spine: { x: 0 },
       legL: { x: -4 },
       kneeL: { x: 6 },
@@ -274,6 +282,7 @@ const legRaise = {
 
 const pushup = {
   id: 'pushup',
+  palmsDown: 1,
   legsStraight: true,
   base: [0, 0.38, 0.02],
   baseRot: [70, 0, 0],
@@ -290,8 +299,8 @@ const pushup = {
       hips: { y: 0 },
       spine: { x: 0 },
       chest: { x: 0 },
-      neck: { x: -14 },
-      head: { x: -10 },
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
       footL: [0.14, 0.125, -0.78],
@@ -301,8 +310,8 @@ const pushup = {
       hips: { y: -0.2 },
       spine: { x: 2 },
       chest: { x: 1 },
-      neck: { x: -14 },
-      head: { x: -10 },
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
       footL: [0.14, 0.125, -0.78],
@@ -312,8 +321,8 @@ const pushup = {
       hips: { y: -0.205 },
       spine: { x: 2 },
       chest: { x: 1 },
-      neck: { x: -13 },
-      head: { x: -9 },
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
       footL: [0.14, 0.125, -0.78],
@@ -323,8 +332,8 @@ const pushup = {
       hips: { y: 0 },
       spine: { x: 0 },
       chest: { x: 0 },
-      neck: { x: -14 },
-      head: { x: -10 },
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
       footL: [0.14, 0.125, -0.78],
@@ -334,15 +343,16 @@ const pushup = {
   error: {
     label: 'Quadril caindo',
     frames: [
-      f(0, { hips: { y: -0.02 }, spine: { x: 16 }, chest: { x: 10 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 }),
-      f(0.45, { hips: { y: -0.17 }, spine: { x: 18 }, chest: { x: 11 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 }),
-      f(1, { hips: { y: -0.02 }, spine: { x: 16 }, chest: { x: 10 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 })
+      f(0, { hips: { y: -0.11 }, spine: { x: -9 }, chest: { x: -4 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 }),
+      f(0.45, { hips: { y: -0.31 }, spine: { x: -10 }, chest: { x: -5 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 }),
+      f(1, { hips: { y: -0.11 }, spine: { x: -9 }, chest: { x: -4 }, neck: { x: -22 }, head: { x: -12 }, handL: [0.28, 0.03, 0.42], handR: [-0.28, 0.03, 0.42], footL: [0.14, 0.125, -0.78], footR: [-0.14, 0.125, -0.78], toes: 68 })
     ]
   }
 };
 
 const declinePushup = {
   id: 'decline-pushup',
+  palmsDown: 1,
   legsStraight: true,
   base: [0, 0.52, 0],
   baseRot: [85, 0, 0],
@@ -357,8 +367,8 @@ const declinePushup = {
   frames: [
     f(0, {
       hips: { y: 0 },
-      neck: { x: -10 },
-      head: { x: -8 },
+      neck: { x: -5 },
+      head: { x: -3 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
       footL: [0.14, 0.57, -0.95],
@@ -366,8 +376,8 @@ const declinePushup = {
     }),
     f(0.45, {
       hips: { y: -0.13 },
-      neck: { x: -10 },
-      head: { x: -8 },
+      neck: { x: -5 },
+      head: { x: -3 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
       footL: [0.14, 0.57, -0.95],
@@ -375,8 +385,8 @@ const declinePushup = {
     }),
     f(0.6, {
       hips: { y: -0.135 },
-      neck: { x: -9 },
-      head: { x: -7 },
+      neck: { x: -5 },
+      head: { x: -3 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
       footL: [0.14, 0.57, -0.95],
@@ -384,8 +394,8 @@ const declinePushup = {
     }),
     f(1, {
       hips: { y: 0 },
-      neck: { x: -10 },
-      head: { x: -8 },
+      neck: { x: -5 },
+      head: { x: -3 },
       handL: [0.28, 0.03, 0.42],
       handR: [-0.28, 0.03, 0.42],
       footL: [0.14, 0.57, -0.95],
@@ -396,59 +406,64 @@ const declinePushup = {
 
 const pikePushup = {
   id: 'pike-pushup',
+  palmsDown: 1,
   legsStraight: true,
-  base: [0, 0.83, 0.04],
+  base: [0, 0.9, 0.1],
   baseRot: [118, 0, 0],
   duration: 3.1,
   view: { target: [0, 0.55, 0.1], dist: 3, el: 10 },
   props: [],
-  poles: { elbowL: [0.6, 0.15, -0.35], elbowR: [-0.6, 0.15, -0.35] },
+  poles: { elbowL: [0.4, 0.3, -0.85], elbowR: [-0.4, 0.3, -0.85] },
   hud: [
     { type: 'elbow', side: 'L', label: 'Cotovelo E' },
     { type: 'hip', side: 'L', label: 'Quadril' }
   ],
   frames: [
     f(0, {
-      hips: { y: 0, rx: 0 },
-      neck: { x: -14 },
-      head: { x: -10 },
+      hips: { y: 0, rx: 10 },
+      armExt: 0.99,
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.27, 0.03, 0.55],
       handR: [-0.27, 0.03, 0.55],
-      footL: [0.14, 0.121, -0.38],
-      footR: [-0.14, 0.121, -0.38], toes: 40
+      footL: [0.14, 0.121, -0.33],
+      footR: [-0.14, 0.121, -0.33], toes: 40
     }),
     f(0.48, {
-      hips: { y: -0.12, rx: 14 },
+      hips: { y: -0.04, rx: 16 },
+      armExt: 0.45,
       spine: { x: 4 },
-      neck: { x: -14 },
-      head: { x: -10 },
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.27, 0.03, 0.55],
       handR: [-0.27, 0.03, 0.55],
-      footL: [0.14, 0.121, -0.38],
-      footR: [-0.14, 0.121, -0.38], toes: 40
+      footL: [0.14, 0.121, -0.33],
+      footR: [-0.14, 0.121, -0.33], toes: 40
     }),
     f(1, {
-      hips: { y: 0, rx: 0 },
-      neck: { x: -14 },
-      head: { x: -10 },
+      hips: { y: 0, rx: 10 },
+      armExt: 0.99,
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.27, 0.03, 0.55],
       handR: [-0.27, 0.03, 0.55],
-      footL: [0.14, 0.121, -0.38],
-      footR: [-0.14, 0.121, -0.38], toes: 40
+      footL: [0.14, 0.121, -0.33],
+      footR: [-0.14, 0.121, -0.33], toes: 40
     })
   ],
   error: {
     label: 'Quadril baixo demais',
     frames: [
-      f(0, { hips: { y: -0.22, rx: -22 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.121, -0.38], footR: [-0.14, 0.121, -0.38], toes: 40 }),
-      f(0.48, { hips: { y: -0.32, rx: -8 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.121, -0.38], footR: [-0.14, 0.121, -0.38], toes: 40 }),
-      f(1, { hips: { y: -0.22, rx: -22 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.121, -0.38], footR: [-0.14, 0.121, -0.38], toes: 40 })
+      f(0, { hips: { y: -0.22, rx: -22 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.121, -0.33], footR: [-0.14, 0.121, -0.33], toes: 40 }),
+      f(0.48, { hips: { y: -0.32, rx: -8 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.121, -0.33], footR: [-0.14, 0.121, -0.33], toes: 40 }),
+      f(1, { hips: { y: -0.22, rx: -22 }, spine: { x: 8 }, neck: { x: -26 }, head: { x: -12 }, handL: [0.27, 0.03, 0.55], handR: [-0.27, 0.03, 0.55], footL: [0.14, 0.121, -0.33], footR: [-0.14, 0.121, -0.33], toes: 40 })
     ]
   }
 };
 
 const archerPushup = {
   id: 'archer-pushup',
+  palmsDown: 1,
   legsStraight: true,
   base: [0, 0.38, 0.02],
   baseRot: [70, 0, 0],
@@ -463,8 +478,8 @@ const archerPushup = {
   frames: [
     f(0, {
       hips: { x: 0.04, y: 0 },
-      neck: { x: -14 },
-      head: { x: -10 },
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.3, 0.03, 0.35],
       handR: [-0.62, 0.03, 0.3],
       footL: [0.14, 0.125, -0.78],
@@ -472,8 +487,8 @@ const archerPushup = {
     }),
     f(0.45, {
       hips: { x: 0.22, y: -0.13 },
-      neck: { x: -14 },
-      head: { x: -10 },
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.3, 0.03, 0.35],
       handR: [-0.62, 0.03, 0.3],
       footL: [0.14, 0.125, -0.78],
@@ -481,8 +496,8 @@ const archerPushup = {
     }),
     f(0.6, {
       hips: { x: 0.215, y: -0.135 },
-      neck: { x: -13 },
-      head: { x: -9 },
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.3, 0.03, 0.35],
       handR: [-0.62, 0.03, 0.3],
       footL: [0.14, 0.125, -0.78],
@@ -490,8 +505,8 @@ const archerPushup = {
     }),
     f(1, {
       hips: { x: 0.04, y: 0 },
-      neck: { x: -14 },
-      head: { x: -10 },
+      neck: { x: -6 },
+      head: { x: -4 },
       handL: [0.3, 0.03, 0.35],
       handR: [-0.62, 0.03, 0.3],
       footL: [0.14, 0.125, -0.78],
@@ -529,10 +544,10 @@ const bulgarian = {
       neck: { x: -2 },
       legL: { x: 2 },
       legR: { x: 0 },
-      armL: { x: 20, z: -14 },
-      elbowL: { x: 100 },
-      armR: { x: 20, z: 14 },
-      elbowR: { x: 100 },
+      armL: { x: -62, z: 12 },
+      elbowL: { x: 12 },
+      armR: { x: -62, z: -12 },
+      elbowR: { x: 12 },
       footL: [0.14, 0.035, 0.3],
       footR: [-0.14, 0.45, -0.55]
     }),
@@ -540,10 +555,10 @@ const bulgarian = {
       hips: { y: -0.27, rx: 8 },
       spine: { x: 5 },
       neck: { x: -4 },
-      armL: { x: 20, z: -14 },
-      elbowL: { x: 100 },
-      armR: { x: 20, z: 14 },
-      elbowR: { x: 100 },
+      armL: { x: -62, z: 12 },
+      elbowL: { x: 12 },
+      armR: { x: -62, z: -12 },
+      elbowR: { x: 12 },
       footL: [0.14, 0.035, 0.3],
       footR: [-0.14, 0.45, -0.55]
     }),
@@ -551,10 +566,10 @@ const bulgarian = {
       hips: { y: -0.275, rx: 8 },
       spine: { x: 5 },
       neck: { x: -4 },
-      armL: { x: 20, z: -14 },
-      elbowL: { x: 100 },
-      armR: { x: 20, z: 14 },
-      elbowR: { x: 100 },
+      armL: { x: -62, z: 12 },
+      elbowL: { x: 12 },
+      armR: { x: -62, z: -12 },
+      elbowR: { x: 12 },
       footL: [0.14, 0.035, 0.3],
       footR: [-0.14, 0.45, -0.55]
     }),
@@ -564,10 +579,10 @@ const bulgarian = {
       neck: { x: -2 },
       legL: { x: 2 },
       legR: { x: 0 },
-      armL: { x: 20, z: -14 },
-      elbowL: { x: 100 },
-      armR: { x: 20, z: 14 },
-      elbowR: { x: 100 },
+      armL: { x: -62, z: 12 },
+      elbowL: { x: 12 },
+      armR: { x: -62, z: -12 },
+      elbowR: { x: 12 },
       footL: [0.14, 0.035, 0.3],
       footR: [-0.14, 0.45, -0.55]
     })
@@ -593,6 +608,17 @@ const pistol = {
       neck: { x: -2 },
       legR: { x: -16 },
       kneeR: { x: 12 },
+      ankleR: { x: 8 },
+      handL: [0.34, 0.9, 0.5],
+      handR: [-0.34, 0.9, 0.5],
+      footL: [0.12, 0.035, 0.06]
+    }),
+    f(0.14, {
+      hips: { y: -0.08, rx: 4 },
+      spine: { x: 4 },
+      neck: { x: -2 },
+      legR: { x: -70 },
+      kneeR: { x: 8 },
       ankleR: { x: 8 },
       handL: [0.34, 0.9, 0.5],
       handR: [-0.34, 0.9, 0.5],
@@ -659,31 +685,31 @@ const gluteBridge = {
       armR: { z: 14 },
       legR: { x: -8 },
       kneeR: { x: 6 },
-      footL: [0.52, 0.035, 0.14]
+      footL: [0.46, 0.035, 0.14]
     }),
     f(0.5, {
-      hips: { y: 0.22 },
-      spine: { x: -16 },
-      chest: { x: -8 },
+      hips: { y: 0.25, rx: -20 },
+      spine: { x: -3 },
+      chest: { x: -2 },
       neck: { x: 6 },
       head: { x: 4 },
-      armL: { z: -14 },
-      armR: { z: 14 },
-      legR: { x: -14 },
-      kneeR: { x: 4 },
-      footL: [0.52, 0.035, 0.14]
+      armL: { x: 48, z: -14 },
+      armR: { x: 48, z: 14 },
+      legR: { x: 12 },
+      kneeR: { x: 2 },
+      footL: [0.46, 0.035, 0.14]
     }),
     f(0.72, {
-      hips: { y: 0.225 },
-      spine: { x: -16 },
-      chest: { x: -8 },
+      hips: { y: 0.255, rx: -20 },
+      spine: { x: -3 },
+      chest: { x: -2 },
       neck: { x: 6 },
       head: { x: 4 },
-      armL: { z: -14 },
-      armR: { z: 14 },
-      legR: { x: -14 },
-      kneeR: { x: 4 },
-      footL: [0.52, 0.035, 0.14]
+      armL: { x: 48, z: -14 },
+      armR: { x: 48, z: 14 },
+      legR: { x: 12 },
+      kneeR: { x: 2 },
+      footL: [0.46, 0.035, 0.14]
     }),
     f(1, {
       hips: { y: 0 },
@@ -694,7 +720,7 @@ const gluteBridge = {
       armR: { z: 14 },
       legR: { x: -8 },
       kneeR: { x: 6 },
-      footL: [0.52, 0.035, 0.14]
+      footL: [0.46, 0.035, 0.14]
     })
   ]
 };
@@ -713,10 +739,10 @@ const hollow = {
   frames: [
     f(0, {
       hips: { y: 0 },
-      spine: { x: 12 },
-      chest: { x: 8 },
-      neck: { x: -8 },
-      head: { x: -6 },
+      spine: { x: 22 },
+      chest: { x: 16 },
+      neck: { x: -14 },
+      head: { x: -8 },
       armL: { x: 172, z: -8 },
       armR: { x: 172, z: 8 },
       legL: { x: -28 },
@@ -728,10 +754,10 @@ const hollow = {
     }),
     f(0.5, {
       hips: { y: 0.005 },
-      spine: { x: 10 },
-      chest: { x: 7 },
-      neck: { x: -7 },
-      head: { x: -5 },
+      spine: { x: 20 },
+      chest: { x: 15 },
+      neck: { x: -13 },
+      head: { x: -8 },
       armL: { x: 172, z: -8 },
       armR: { x: 172, z: 8 },
       legL: { x: -25 },
@@ -743,10 +769,10 @@ const hollow = {
     }),
     f(1, {
       hips: { y: 0 },
-      spine: { x: 12 },
-      chest: { x: 8 },
-      neck: { x: -8 },
-      head: { x: -6 },
+      spine: { x: 22 },
+      chest: { x: 16 },
+      neck: { x: -14 },
+      head: { x: -8 },
       armL: { x: 172, z: -8 },
       armR: { x: 172, z: 8 },
       legL: { x: -28 },
@@ -821,37 +847,88 @@ const armCircles = {
   id: 'arm-circles',
   base: [0, 0.92, 0],
   baseRot: [0, 0, 0],
-  duration: 3.8,
+  duration: 4.2,
   view: { target: [0, 1.2, 0], dist: 3.4, el: 8 },
   props: [],
   hud: [],
   frames: [
-    f(0, {
-      armL: { z: 88 },
-      elbowL: { x: 0 },
-      armR: { z: -88 },
-      elbowR: { x: 0 },
-      neck: { x: 0 }
+    f(0.0, {
+      armL: { z: 118.0, y: -0.0 },
+      armR: { z: -118.0, y: 0.0 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
+    }),
+    f(0.0833, {
+      armL: { z: 114.2, y: -14.0 },
+      armR: { z: -114.2, y: 14.0 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
+    }),
+    f(0.1667, {
+      armL: { z: 104.0, y: -24.2 },
+      armR: { z: -104.0, y: 24.2 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
     }),
     f(0.25, {
-      armL: { z: 70, y: -50 },
-      armR: { z: -70, y: 50 },
-      neck: { x: -2 }
+      armL: { z: 90.0, y: -28.0 },
+      armR: { z: -90.0, y: 28.0 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
+    }),
+    f(0.3333, {
+      armL: { z: 76.0, y: -24.2 },
+      armR: { z: -76.0, y: 24.2 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
+    }),
+    f(0.4167, {
+      armL: { z: 65.8, y: -14.0 },
+      armR: { z: -65.8, y: 14.0 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
     }),
     f(0.5, {
-      armL: { z: 158 },
-      armR: { z: -158 },
-      neck: { x: -4 }
+      armL: { z: 62.0, y: -0.0 },
+      armR: { z: -62.0, y: 0.0 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
+    }),
+    f(0.5833, {
+      armL: { z: 65.8, y: 14.0 },
+      armR: { z: -65.8, y: -14.0 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
+    }),
+    f(0.6667, {
+      armL: { z: 76.0, y: 24.2 },
+      armR: { z: -76.0, y: -24.2 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
     }),
     f(0.75, {
-      armL: { z: 70, y: 50 },
-      armR: { z: -70, y: -50 },
-      neck: { x: -2 }
+      armL: { z: 90.0, y: 28.0 },
+      armR: { z: -90.0, y: -28.0 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
     }),
-    f(1, {
-      armL: { z: 88 },
-      armR: { z: -88 },
-      neck: { x: 0 }
+    f(0.8333, {
+      armL: { z: 104.0, y: 24.2 },
+      armR: { z: -104.0, y: -24.2 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
+    }),
+    f(0.9167, {
+      armL: { z: 114.2, y: 14.0 },
+      armR: { z: -114.2, y: -14.0 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
+    }),
+    f(1.0, {
+      armL: { z: 118.0, y: 0.0 },
+      armR: { z: -118.0, y: -0.0 },
+      elbowL: { x: 3 },
+      elbowR: { x: 3 }
     })
   ]
 };

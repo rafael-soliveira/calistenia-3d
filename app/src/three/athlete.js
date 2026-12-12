@@ -417,49 +417,69 @@ export function createAthlete(template, { ghost = false } = {}) {
     const t = new THREE.Vector3();
     let th = 0;
     if (!active.length) return { t, th };
+    const LT = 0.02;
+    const LTH = 0.03;
     const q = new THREE.Quaternion();
-    for (let it = 0; it < 6; it++) {
+    const cost = (tt, thh) => {
+      q.setFromAxisAngle(BODY_AXIS, thh);
+      let sum = LT * tt.lengthSq() + LTH * thh * thh;
+      for (const c of active) {
+        const S = P0.clone().add(tt).add(c.S0.clone().sub(P0).applyQuaternion(q));
+        const r = S.distanceTo(c.T) - c.want;
+        sum += r * r;
+      }
+      return sum;
+    };
+    let mu = 0.05;
+    let best = cost(t, th);
+    for (let it = 0; it < 24; it++) {
       q.setFromAxisAngle(BODY_AXIS, th);
       const A = Array.from({ length: 4 }, () => new Array(4).fill(0));
       const bv = [0, 0, 0, 0];
       for (const c of active) {
         const r = c.S0.clone().sub(P0).applyQuaternion(q);
-        const S = P0.clone().add(t).add(r);
-        const v = S.sub(c.T);
+        const v = P0.clone().add(t).add(r).sub(c.T);
         const d = Math.max(v.length(), 1e-4);
         const n = v.divideScalar(d);
         const res = d - c.want;
-        const dth = n.dot(new THREE.Vector3().crossVectors(BODY_AXIS, r));
-        const J = [n.x, n.y, n.z, dth];
+        const J = [n.x, n.y, n.z, n.dot(new THREE.Vector3().crossVectors(BODY_AXIS, r))];
         for (let i = 0; i < 4; i++) {
           bv[i] += J[i] * res;
           for (let k = 0; k < 4; k++) A[i][k] += J[i] * J[k];
         }
       }
-      A[0][0] += 0.05; A[1][1] += 0.05; A[2][2] += 0.05; A[3][3] += 0.6;
-      // gaussian elimination
-      for (let i = 0; i < 4; i++) {
-        let piv = i;
-        for (let k = i + 1; k < 4; k++) if (Math.abs(A[k][i]) > Math.abs(A[piv][i])) piv = k;
-        [A[i], A[piv]] = [A[piv], A[i]];
-        [bv[i], bv[piv]] = [bv[piv], bv[i]];
-        if (Math.abs(A[i][i]) < 1e-9) return { t: new THREE.Vector3(), th: 0 };
-        for (let k = i + 1; k < 4; k++) {
-          const f = A[k][i] / A[i][i];
-          for (let m = i; m < 4; m++) A[k][m] -= f * A[i][m];
-          bv[k] -= f * bv[i];
+      bv[0] += LT * t.x; bv[1] += LT * t.y; bv[2] += LT * t.z; bv[3] += LTH * th;
+      A[0][0] += LT; A[1][1] += LT; A[2][2] += LT; A[3][3] += LTH;
+      let improved = false;
+      for (let tries = 0; tries < 6 && !improved; tries++) {
+        const M = A.map((row, i) => row.map((v, k) => v + (i === k ? mu : 0)));
+        const x = bv.slice();
+        let ok = true;
+        for (let i = 0; i < 4 && ok; i++) {
+          let piv = i;
+          for (let k = i + 1; k < 4; k++) if (Math.abs(M[k][i]) > Math.abs(M[piv][i])) piv = k;
+          [M[i], M[piv]] = [M[piv], M[i]];
+          [x[i], x[piv]] = [x[piv], x[i]];
+          if (Math.abs(M[i][i]) < 1e-12) { ok = false; break; }
+          for (let k = i + 1; k < 4; k++) {
+            const f = M[k][i] / M[i][i];
+            for (let m = i; m < 4; m++) M[k][m] -= f * M[i][m];
+            x[k] -= f * x[i];
+          }
         }
+        if (!ok) { mu *= 4; continue; }
+        for (let i = 3; i >= 0; i--) {
+          let sum = x[i];
+          for (let k = i + 1; k < 4; k++) sum -= M[i][k] * x[k];
+          x[i] = sum / M[i][i];
+        }
+        const t2 = new THREE.Vector3(t.x - x[0], t.y - x[1], t.z - x[2]).clampLength(0, 0.6);
+        const th2 = Math.max(-0.7, Math.min(0.7, th - x[3]));
+        const c2 = cost(t2, th2);
+        if (c2 < best) { best = c2; t.copy(t2); th = th2; mu = Math.max(1e-4, mu * 0.4); improved = true; } else mu *= 4;
       }
-      const x = [0, 0, 0, 0];
-      for (let i = 3; i >= 0; i--) {
-        let sum = bv[i];
-        for (let k = i + 1; k < 4; k++) sum -= A[i][k] * x[k];
-        x[i] = sum / A[i][i];
-      }
-      t.x -= x[0]; t.y -= x[1]; t.z -= x[2]; th -= x[3];
-      th = Math.max(-0.45, Math.min(0.45, th));
+      if (!improved) break;
     }
-    t.clampLength(0, 0.6);
     return { t, th };
   }
 
@@ -524,6 +544,8 @@ export function createAthlete(template, { ghost = false } = {}) {
       let ext = Math.min(0.995, Td.distanceTo(Sd) / c.driverLen);
       if (!c.isArm && opts.legsStraight) ext = 0.995; // plank-type holds keep the knees locked
       if (c.isArm && opts.armsStraight) ext = 0.995; // scapular work: elbows stay locked
+      if (c.isArm && opts.armExt) ext = opts.armExt; // clip-authored elbow extension (0..1)
+      if (!c.isArm && opts.legExt) ext = opts.legExt;
       const T = Td.clone();
       if (c.isArm) {
         const handDir = new THREE.Vector3(0, -1, 0).applyQuaternion(endQ);
