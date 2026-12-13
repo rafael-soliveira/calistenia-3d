@@ -3,7 +3,7 @@ export const PROGRAM_WEEKS = 8;
 export const PHASES = [
   { name: 'Adaptação', start: 1, end: 2, color: '#58e0a1', note: '3 séries · RIR 2–3', detail: 'Aprender o padrão de movimento e criar consistência.' },
   { name: 'Acúmulo', start: 3, end: 4, color: '#a6e02f', note: '+1 série nos compostos', detail: 'Subir volume e testar recordes na semana 4.' },
-  { name: 'Intensificação', start: 5, end: 7, color: '#ffb454', note: 'progressões mais difíceis', detail: 'Menos reps, mais dificuldade e carga (mochila/colete).' },
+  { name: 'Intensificação', start: 5, end: 7, color: '#ffb454', note: 'progressões mais difíceis', detail: 'Menos reps, mais dificuldade e carga (mochila cheia).' },
   { name: 'Deload', start: 8, end: 8, color: '#8fa0b0', note: 'volume −40%', detail: 'Recuperar para começar o próximo ciclo mais forte.' }
 ];
 
@@ -13,14 +13,14 @@ export const SESSIONS = {
     name: 'Sessão A',
     focus: 'Empurrar + quadríceps',
     short: 'Empurrar',
-    exercises: ['dips', 'chinup', 'bulgarian', 'decline-pushup', 'australian-row', 'leg-raise']
+    exercises: ['pushup', 'decline-pushup', 'bulgarian', 'hollow-hold']
   },
   B: {
     id: 'B',
     name: 'Sessão B',
-    focus: 'Puxar + cadeia posterior',
-    short: 'Puxar',
-    exercises: ['pullup', 'pike-pushup', 'pistol', 'inverted-row', 'archer-pushup', 'glute-bridge', 'hollow-hold']
+    focus: 'Ombros + cadeia posterior',
+    short: 'Ombros',
+    exercises: ['pike-pushup', 'archer-pushup', 'pistol', 'glute-bridge']
   }
 };
 

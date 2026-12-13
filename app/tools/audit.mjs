@@ -1,7 +1,7 @@
 // usage: node tools/audit.mjs [base]  -> per exercise: lowest skinned-vertex height and worst phase (floor penetration check)
 import puppeteer from 'puppeteer-core';
 const base = process.argv[2] || 'http://localhost:4173';
-const ALL = ['dips','pushup','chinup','bulgarian','decline-pushup','australian-row','leg-raise','pullup','pike-pushup','pistol','inverted-row','archer-pushup','glute-bridge','hollow-hold','scapular-pullup','arm-circles'];
+const ALL = ['pushup','bulgarian','decline-pushup','pike-pushup','pistol','archer-pushup','glute-bridge','hollow-hold','arm-circles'];
 const IDS = process.argv.length > 3 ? process.argv.slice(3) : ALL;
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: 'new', args: ['--disable-gpu', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const page = await browser.newPage();

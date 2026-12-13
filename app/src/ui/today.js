@@ -10,7 +10,7 @@ import {
   fromISO,
   toISO
 } from '../data/program.js';
-import { EXERCISES } from '../data/exercises.js';
+import { EXERCISES, estimateMinutes } from '../data/exercises.js';
 import { icon } from './icons.js';
 
 const TIPS = [
@@ -19,7 +19,7 @@ const TIPS = [
   'Progrida adicionando reps antes de adicionar peso. Só depois use mochila ou colete.',
   'Durma 7–9 h: é durante o sono que a hipertrofia acontece.',
   'Proteína em todas as refeições: 1,6–2,2 g por kg de peso corporal.',
-  'Se o ombro doer nos dips, reduza a amplitude para 90° e retraia as escápulas.',
+  'Se o ombro doer nas flexões, reduza a amplitude e mantenha os cotovelos a ~45° do tronco.',
   'Anote as reps de cada série. Sem registro não existe progressão.',
   'Pausa de 2–3 min nos compostos pesados faz diferença na força.'
 ];
@@ -77,7 +77,7 @@ export function renderToday(view) {
           <span class="pill accent">Semana ${info.week} · ${phase.name}</span>
         </div>
         <h2>${session.focus}</h2>
-        <p>${totalEx} exercícios · 55–65 min · RIR 1–2</p>
+        <p>${totalEx} exercícios · ${estimateMinutes(session.exercises)} · RIR 1–2</p>
         <div class="hero-meta">
           <span class="pill">${icon('target')} ${phase.note}</span>
           ${doneToday ? `<span class="pill ok">${icon('check')} Sessão concluída</span>` : ''}

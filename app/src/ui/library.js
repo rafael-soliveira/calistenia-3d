@@ -1,7 +1,7 @@
 import { EXERCISES } from '../data/exercises.js';
 import { icon, GROUP_ICON } from './icons.js';
 
-const GROUPS = ['Todos', 'Empurrar', 'Puxar', 'Pernas', 'Core', 'Aquecimento'];
+const GROUPS = ['Todos', 'Empurrar', 'Pernas', 'Core', 'Aquecimento'];
 
 export function renderLibrary(view) {
   let filter = 'Todos';

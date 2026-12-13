@@ -55,7 +55,7 @@ export function renderSettings(view) {
       <div class="card">
         <div class="section-head" style="margin:0 0 8px"><h3>Sobre</h3></div>
         <div class="credits">
-          <p><strong>Calistenia 3D</strong> — programa full body A/B de 8 semanas para hipertrofia com barra fixa e paralelas.</p>
+          <p><strong>Calistenia 3D</strong> — programa full body A/B de 8 semanas para hipertrofia, feito em casa só com o peso do corpo (uma cadeira ou sofá firme).</p>
           <p style="margin-top:8px">Manequim articulado e animações construídos em código com <strong>Three.js</strong> (MIT). Simulação de referência de movimento.</p>
           <p style="margin-top:8px">Dados salvos apenas neste aparelho (localStorage). Funciona offline após a primeira visita.</p>
           <p style="margin-top:8px">Instale no celular: abra o menu do navegador e escolha <strong>"Adicionar à tela inicial"</strong>.</p>

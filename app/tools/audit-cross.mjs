@@ -7,7 +7,7 @@ await page.goto(`${base}/#/exercicio/pushup`);
 await page.waitForFunction(() => window.__viewer && window.__viewer.athlete, { timeout: 30000 });
 const ids = process.argv.slice(3);
 const all = await page.evaluate(() => window.__viewer.constructor.name && Object.keys(window.__clips || {}));
-const list = ids.length ? ids : ['dips','pushup','chinup','bulgarian','decline-pushup','australian-row','leg-raise','pullup','pike-pushup','pistol','inverted-row','archer-pushup','glute-bridge','hollow-hold','scapular-pullup','arm-circles'];
+const list = ids.length ? ids : ['pushup','bulgarian','decline-pushup','pike-pushup','pistol','archer-pushup','glute-bridge','hollow-hold','arm-circles'];
 for (const id of list) {
   await page.goto(`${base}/#/exercicio/${id}`);
   await new Promise((r) => setTimeout(r, 600));

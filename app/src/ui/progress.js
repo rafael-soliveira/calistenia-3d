@@ -66,12 +66,12 @@ export function renderProgress(view) {
       <div class="card">
         <h3 style="font-size:13px;margin-bottom:4px">Recordes pessoais</h3>
         <div class="pr-row">
-          <div class="pr-name">Barra fixa<small>max reps em uma série</small></div>
-          <input class="input" type="number" inputmode="numeric" min="0" max="60" placeholder="0" data-pr="pullup" value="${state.prs.pullup ?? ''}" />
+          <div class="pr-name">Flexão de braço<small>max reps em uma série</small></div>
+          <input class="input" type="number" inputmode="numeric" min="0" max="60" placeholder="0" data-pr="pushup" value="${state.prs.pushup ?? ''}" />
         </div>
         <div class="pr-row">
-          <div class="pr-name">Dips<small>max reps em uma série</small></div>
-          <input class="input" type="number" inputmode="numeric" min="0" max="60" placeholder="0" data-pr="dips" value="${state.prs.dips ?? ''}" />
+          <div class="pr-name">Flexão pike<small>max reps em uma série</small></div>
+          <input class="input" type="number" inputmode="numeric" min="0" max="60" placeholder="0" data-pr="pike" value="${state.prs.pike ?? ''}" />
         </div>
         <div class="pr-row">
           <div class="pr-name">Pistol squat<small>max reps por perna</small></div>

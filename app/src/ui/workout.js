@@ -1,6 +1,6 @@
 import { loadState, addLog, isSessionDone } from '../storage.js';
 import { SESSIONS, sessionForDate, phaseForWeek, todayISO, weekNumber } from '../data/program.js';
-import { getExercise } from '../data/exercises.js';
+import { getExercise, estimateMinutes } from '../data/exercises.js';
 import { icon } from './icons.js';
 import { viewerBlock, mountViewer } from './viewer-block.js';
 import { toast, beep, vibrate, openModal, formatClock } from './utils.js';
@@ -32,7 +32,7 @@ export function renderWorkout(view, params = []) {
       <div class="eyebrow">Semana ${week} · ${phase.name}</div>
       <h2>Sessão ${sessionId}</h2>
       <div class="sub">
-        ${session.focus} · ${exercises.length} exercícios · 55–65 min
+        ${session.focus} · ${exercises.length} exercícios · ${estimateMinutes(session.exercises)}
         ${wasDone ? '<span class="pill ok">' + icon('check') + ' concluída</span>' : ''}
       </div>
       <div class="wk-progress"><span id="wk-bar" style="width:0%"></span></div>
@@ -64,7 +64,7 @@ export function renderWorkout(view, params = []) {
     <div class="section">
       <div class="tip-card">
         ${icon('lightning')}
-        <div><strong>Aquecimento obrigatório.</strong> 3 min de polichinelos + 2×8 scapular pull-up + 10 círculos de ombro + mobilidade de punho.</div>
+        <div><strong>Aquecimento obrigatório.</strong> 3 min de polichinelos + 10 círculos de ombro + mobilidade de punho.</div>
       </div>
     </div>
   `;

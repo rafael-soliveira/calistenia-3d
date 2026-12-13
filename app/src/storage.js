@@ -8,7 +8,7 @@ function defaults() {
     profile: { name: '' },
     startDate: mondayOf(todayISO()),
     logs: [],
-    prs: { pullup: '', dips: '', pistol: '' },
+    prs: { pushup: '', pike: '', pistol: '' },
     body: [],
     settings: { sound: true, speed: 1 }
   };
